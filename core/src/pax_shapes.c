@@ -229,19 +229,25 @@ static void pax_bezier_warn() {
 
 // Convert a cubic bezier curve to line segments, with the given number of points.
 // From and to are from 0 to 1, but any value is accepted.
-void pax_vectorise_bezier_part(
-    pax_vec2f **output, pax_4vec2f control_points, size_t max_points, float t_from, float t_to
-) {
+void pax_vectorise_bezier_part(pax_vec2f *ptr, size_t max_points, pax_4vec2f control_points, float t_from, float t_to) {
     // Not compiled in, but keep the method for API compatibility.
     pax_bezier_warn();
     PAX_ERROR(PAX_ERR_UNSUPPORTED);
+    (void)ptr;
+    (void)max_points;
+    (void)control_points;
+    (void)t_from;
+    (void)t_to;
 }
 
 // Convert a cubic bezier curve to line segments, with the given number of points.
-void pax_vectorise_bezier(pax_vec2f **output, pax_4vec2f control_points, size_t max_points) {
+void pax_vectorise_bezier(pax_vec2f *output, size_t max_points, pax_4vec2f control_points) {
     // Not compiled in, but keep the method for API compatibility.
     pax_bezier_warn();
     PAX_ERROR(PAX_ERR_UNSUPPORTED);
+    (void)output;
+    (void)max_points;
+    (void)control_points;
 }
 
 // Draw a cubic bezier curve.
@@ -249,6 +255,11 @@ void pax_draw_bezier_part(pax_buf_t *buf, pax_col_t color, pax_4vec2f control_po
     // Not compiled in, but keep the method for API compatibility.
     pax_bezier_warn();
     PAX_ERROR(PAX_ERR_UNSUPPORTED);
+    (void)buf;
+    (void)color;
+    (void)control_points;
+    (void)from;
+    (void)to;
 }
 
 // Draw a cubic bezier curve.
@@ -256,6 +267,9 @@ void pax_draw_bezier(pax_buf_t *buf, pax_col_t color, pax_4vec2f control_points)
     // Not compiled in, but keep the method for API compatibility.
     pax_bezier_warn();
     PAX_ERROR(PAX_ERR_UNSUPPORTED);
+    (void)buf;
+    (void)color;
+    (void)control_points;
 }
 
 #endif // CONFIG_PAX_COMPILE_BEZIER
