@@ -4,6 +4,7 @@
 #include "pax_renderer.h"
 
 #include "pax_gfx.h"
+#include "pax_internal.h"
 #include "renderer/pax_renderer_soft.h"
 
 #define DEFAULT_RENDERER_ONLY !CONFIG_PAX_COMPILE_ASYNC_RENDERER && !CONFIG_PAX_COMPILE_ESP32P4_PPA_RENDERER
@@ -226,6 +227,8 @@ void pax_join() {
 
 // Change the active render engine.
 void pax_set_renderer(pax_render_engine_t const *new_renderer, void *init_cookie) {
+    (void)new_renderer;
+    (void)init_cookie;
     PAX_LOGW("pax", "Only default renderer is compiled; pax_set_renderer call ignored");
 }
 

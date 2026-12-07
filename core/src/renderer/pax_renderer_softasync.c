@@ -3,8 +3,24 @@
 
 #include "renderer/pax_renderer_softasync.h"
 
-#include "helpers/pax_drawing_helpers.h"
 #include "pax_internal.h"
+
+#if !CONFIG_PAX_COMPILE_ASYNC_RENDERER
+
+// Enable the asynchronous renderer.
+// If `multithreaded` is `true` and `CONFIG_PAX_COMPILE_ASYNC_RENDERER` is set to `2`,
+// This will use two threads for rendering instead of just one.
+void pax_set_renderer_async(bool multithreaded) {
+    (void)multithreaded;
+    PAX_LOGE(
+        "pax-sasr",
+        "Async renderer is not compiled in, please define CONFIG_PAX_COMPILE_ASYNC_RENDERER to be 1 or 2."
+    );
+}
+
+#else
+
+#include "helpers/pax_drawing_helpers.h"
 #include "pax_types.h"
 #include "ptq.h"
 #include "renderer/pax_renderer_soft.h"
@@ -19,20 +35,6 @@
     #include <pthread.h>
 #endif
 #include <stdatomic.h>
-
-#if !CONFIG_PAX_COMPILE_ASYNC_RENDERER
-
-// Enable the asynchronous renderer.
-// If `multithreaded` is `true` and `CONFIG_PAX_COMPILE_ASYNC_RENDERER` is set to `2`,
-// This will use two threads for rendering instead of just one.
-void pax_set_renderer_async(bool multithreaded) {
-    PAX_LOGE(
-        "pax-sasr",
-        "Async renderer is not compiled in, please define CONFIG_PAX_COMPILE_ASYNC_RENDERER to be 1 or 2."
-    );
-}
-
-#else
 
 // Enable the asynchronous renderer.
 // If `multithreaded` is `true` and `CONFIG_PAX_COMPILE_ASYNC_RENDERER` is set to `2`,

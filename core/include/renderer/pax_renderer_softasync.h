@@ -6,7 +6,6 @@
 
 #include "pax_gfx.h"
 #include "pax_renderer.h"
-#include "ptq.h"
 
 #ifdef __cplusplus
 extern "C" {
