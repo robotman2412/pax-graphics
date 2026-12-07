@@ -4,8 +4,6 @@
 #include "pax_internal.h"
 #include "pax_shaders.h"
 
-#include <endian.h>
-
 static inline void __attribute__((always_inline))
 getter_setter_bounds_check(pax_buf_t const *buf, int index, int length) {
 #if !CONFIG_PAX_BOUNDS_CHECK
@@ -262,7 +260,7 @@ void pax_index_setter_16bpp(pax_buf_t *buf, pax_col_t color, int index) {
 void pax_index_setter_24bpp(pax_buf_t *buf, pax_col_t color, int index) {
     getter_setter_bounds_check(buf, index, 1);
     index += 2 * index;
-#if BYTE_ORDER == LITTLE_ENDIAN
+#if PAX_ENDIAN == PAX_LITTLE_ENDIAN
     buf->buf_8bpp[index + 0] = color >> 0;
     buf->buf_8bpp[index + 1] = color >> 8;
     buf->buf_8bpp[index + 2] = color >> 16;
@@ -289,7 +287,7 @@ void pax_index_setter_16bpp_rev(pax_buf_t *buf, pax_col_t color, int index) {
 void pax_index_setter_24bpp_rev(pax_buf_t *buf, pax_col_t color, int index) {
     getter_setter_bounds_check(buf, index, 1);
     index += 2 * index;
-#if BYTE_ORDER == LITTLE_ENDIAN
+#if PAX_ENDIAN == PAX_LITTLE_ENDIAN
     buf->buf_8bpp[index + 0] = color >> 16;
     buf->buf_8bpp[index + 1] = color >> 8;
     buf->buf_8bpp[index + 2] = color >> 0;
@@ -411,7 +409,7 @@ void pax_range_setter_24bpp(pax_buf_t *buf, pax_col_t color, int index, int coun
     }
     uint16_t *ptr = (uint16_t *)(buf->buf_8bpp + i * 3);
     for (; i + 1 < index + count; i += 2) {
-    #if BYTE_ORDER == LITTLE_ENDIAN
+    #if PAX_ENDIAN == PAX_LITTLE_ENDIAN
         ptr[0] = color;
         ptr[1] = (color >> 16) | ((color & 255) << 8);
         ptr[2] = color >> 8;

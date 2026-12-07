@@ -246,7 +246,7 @@ typedef union pax_col_union pax_col_union_t;
 
 // Union for splitting ARGB.
 union pax_col_union {
-#if __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+#if PAX_ENDIAN == PAX_BIG_ENDIAN
     struct {
         uint8_t a, r, g, b;
     };

@@ -8,14 +8,47 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifndef PAX_ENDIAN
+    #ifndef __has_include
+        #define __has_include(...) 0
+    #endif
+    #if __has_include(<endian.h>)
+        #include <endian.h>
+        #define PAX_ENDIAN        BYTE_ORDER
+        #define PAX_LITTLE_ENDIAN LITTLE_ENDIAN
+        #define PAX_BIG_ENDIAN    BIG_ENDIAN
+    #elif defined __BYTE_ORDER__ && defined __ORDER_LITTLE_ENDIAN__ && defined __ORDER_BIG_ENDIAN__
+        #define PAX_ENDIAN        __BYTE_ORDER__
+        #define PAX_LITTLE_ENDIAN __ORDER_LITTLE_ENDIAN__
+        #define PAX_BIG_ENDIAN    __ORDER_BIG_ENDIAN__
+    #elif defined __BYTE_ORDER && defined __ORDER_LITTLE_ENDIAN && defined __ORDER_BIG_ENDIAN
+        #define PAX_ENDIAN        __BYTE_ORDER
+        #define PAX_LITTLE_ENDIAN __ORDER_LITTLE_ENDIAN
+        #define PAX_BIG_ENDIAN    __ORDER_BIG_ENDIAN
+    #else
+        #warning                                                                                                       \
+            "Cannot determine endiannes; guessing little-endian. Override by defining PAX_ENDIAN, PAX_LITTLE_ENDIAN and PAX_BIG_ENDIAN."
+        #define PAX_LITTLE_ENDIAN 1234
+        #define PAX_BIG_ENDIAN    4321
+        #define PAX_ENDIAN        PAX_LITTLE_ENDIAN
+    #endif
+#else
+    #ifndef PAX_LITTLE_ENDIAN
+        #error "Please define PAX_LITTLE_ENDIAN if you've also defined PAX_ENDIAN."
+    #endif
+    #ifndef PAX_BIG_ENDIAN
+        #error "Please define PAX_BIG_ENDIAN if you've also defined PAX_ENDIAN."
+    #endif
+#endif
+
 #ifdef ESP_PLATFORM
     #include <sdkconfig.h>
-    #define CONFIG_PAX_USE_FREERTOS 1
+    #define CONFIG_PAX_USE_FREERTOS true
 #endif
 
 #ifndef CONFIG_PAX_USE_FREERTOS
     // Use FreeRTOS in async renderer instead of pthreads.
-    #define CONFIG_PAX_USE_FREERTOS 0
+    #define CONFIG_PAX_USE_FREERTOS false
 #endif
 
 #ifndef CONFIG_PAX_BOUNDS_CHECK
@@ -64,7 +97,7 @@
         // Compile in async renderer.
         // Set to 0 to disable, 1 for async single-threaded only, 2 for async single- or multi-threaded.
         #define CONFIG_PAX_COMPILE_ASYNC_RENDERER 0
-    #elifdef PAX_COMPILE_ASYNC_RENDERER_SINGLETHREAD
+    #elif defined PAX_COMPILE_ASYNC_RENDERER_SINGLETHREAD
         // Compile in async renderer.
         // Set to 0 to disable, 1 for async single-threaded only, 2 for async single- or multi-threaded.
         #define CONFIG_PAX_COMPILE_ASYNC_RENDERER 1
