@@ -33,7 +33,14 @@ else()
 endif()
 
 include(${CMAKE_CURRENT_LIST_DIR}/core/CMakeLists.txt)
-include(${CMAKE_CURRENT_LIST_DIR}/gui/CMakeLists.txt)
+if(PAX_NO_GUI)
+    set(pax_gui_srcs)
+    set(pax_gui_include)
+    set(pax_gui_priv_include)
+    set(pax_gui_options)
+else()
+    include(${CMAKE_CURRENT_LIST_DIR}/gui/CMakeLists.txt)
+endif()
 
 if(ESP_PLATFORM)
     # ESP-IDF integration.

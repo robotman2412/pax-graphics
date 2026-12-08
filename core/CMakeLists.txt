@@ -55,6 +55,12 @@ set(pax_gfx_options
     -D__PAX_VERSION_STR="${PAX_VERSION}"
 )
 
+if(PAX_NO_ASYNC_RENDERER)
+    set(pax_gfx_options ${pax_gfx_options}
+        -DCONFIG_PAX_COMPILE_ASYNC_RENDERER=0
+    )
+endif()
+
 
 
 if(NOT ESP_PLATFORM)
@@ -63,5 +69,8 @@ if(NOT ESP_PLATFORM)
     target_compile_options(pax_gfx PUBLIC ${pax_gfx_options})
     target_compile_options(pax_gfx PRIVATE -O2 -Wno-unused-const-variable)
     target_link_options(pax_gfx PRIVATE -Wl,-Bsymbolic)
-    target_link_libraries(pax_gfx PUBLIC m pthread)
+    target_link_libraries(pax_gfx PUBLIC m)
+    if(NOT PAX_NO_ASYNC_RENDERER)
+        target_link_libraries(pax_gfx PUBLIC pthread)
+    endif()
 endif()
