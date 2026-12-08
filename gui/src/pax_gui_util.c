@@ -5,6 +5,8 @@
 
 #include "pax_gui_internal.h"
 
+#include <stddef.h>
+
 static char const TAG[] = "pax-gui";
 
 
@@ -147,7 +149,7 @@ void pgui_drawutil_textbox(
     pax_set_clip(gfx, pax_recti_intersect(old_clip, new_clip));
     ptrdiff_t cursorpos = -1;
     if (editable && (flags & PGUI_FLAG_ACTIVE)) {
-        cursorpos = text->cursor;
+        cursorpos = (ptrdiff_t)text->cursor;
     }
     pgui_drawutil_text(
         gfx,

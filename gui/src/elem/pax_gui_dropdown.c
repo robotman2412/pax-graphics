@@ -4,6 +4,8 @@
 #include "pax_gui_internal.h"
 #include "pax_gui_util.h"
 
+#include <stddef.h>
+
 static char const TAG[] = "pax-gui";
 
 
@@ -122,9 +124,9 @@ void pgui_draw_dropdown(pax_buf_t *gfx, pax_vec2i pos, pgui_elem_t *elem, pgui_t
             gfx,
             pgui_effective_palette(elem, theme)->fg_col,
             -0.129903811f,
-            -0.075,
+            -0.075f,
             0.129903811f,
-            -0.075,
+            -0.075f,
             0,
             0.15f
         );
@@ -269,7 +271,7 @@ pgui_resp_t pgui_event_dropdown(
         if (event.input == PGUI_INPUT_ACCEPT) {
             if (event.type == PGUI_EVENT_TYPE_RELEASE) {
                 // Select an item and close the dropdown.
-                dropdown->selected  = elem->selected;
+                dropdown->selected  = (size_t)elem->selected;
                 elem->flags        &= ~(PGUI_FLAG_ACTIVE | PGUI_FLAG_NOBORDER);
                 for (size_t i = 0; i < elem->children_len; i++) {
                     elem->children[i]->flags |= PGUI_FLAG_HIDDEN;
@@ -296,7 +298,7 @@ pgui_resp_t pgui_event_dropdown(
             // Navigate down.
             if (event.type != PGUI_EVENT_TYPE_RELEASE) {
                 elem->flags            |= PGUI_FLAG_DIRTY;
-                elem->selected          = (elem->selected + 1) % elem->children_len;
+                elem->selected          = (elem->selected + 1) % (ptrdiff_t)elem->children_len;
                 // Update scroll position.
                 pgui_padding_t padding  = *pgui_effective_padding(elem, theme);
                 elem->scroll.y          = pgui_adjust_scroll(
@@ -313,11 +315,11 @@ pgui_resp_t pgui_event_dropdown(
         } else if (event.input == PGUI_INPUT_PREV || event.input == PGUI_INPUT_UP) {
             // Navigate up.
             if (event.type != PGUI_EVENT_TYPE_RELEASE) {
-                elem->flags            |= PGUI_FLAG_DIRTY;
-                elem->selected          = (elem->selected + elem->children_len - 1) % elem->children_len;
+                elem->flags    |= PGUI_FLAG_DIRTY;
+                elem->selected  = (elem->selected + (ptrdiff_t)elem->children_len - 1) % (ptrdiff_t)elem->children_len;
                 // Update scroll position.
-                pgui_padding_t padding  = *pgui_effective_padding(elem, theme);
-                elem->scroll.y          = pgui_adjust_scroll(
+                pgui_padding_t padding = *pgui_effective_padding(elem, theme);
+                elem->scroll.y         = pgui_adjust_scroll(
                     elem->size.y * elem->selected,
                     elem->size.y,
                     2 * (padding.top + padding.bottom),
@@ -344,7 +346,7 @@ pgui_resp_t pgui_event_dropdown(
                 for (size_t i = 0; i < elem->children_len; i++) {
                     elem->children[i]->flags &= ~PGUI_FLAG_HIDDEN;
                 }
-                elem->selected = dropdown->selected;
+                elem->selected = (ptrdiff_t)dropdown->selected;
             }
             return PGUI_RESP_CAPTURED;
         }

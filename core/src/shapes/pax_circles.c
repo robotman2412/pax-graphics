@@ -6,7 +6,7 @@
 
 
 // Select an appropriate precalculated circle.
-static int pax_pick_circle(matrix_2d_t const *matrix, float r, pax_vec2f const **vertex, pax_trif const **uv) {
+static size_t pax_pick_circle(matrix_2d_t const *matrix, float r, pax_vec2f const **vertex, pax_trif const **uv) {
     float c_r = r * sqrtf(matrix->a0 * matrix->a0 + matrix->b0 * matrix->b0)
                 * sqrtf(matrix->a1 * matrix->a1 + matrix->b1 * matrix->b1);
     if (c_r > 30) {
@@ -110,8 +110,8 @@ void pax_shade_circle(
     if (uvs) {
         // UV interpolation required.
         pax_trif uv_res;
-        uv_res.x0 = (uvs->x1 + uvs->x2) * 0.5;
-        uv_res.y0 = (uvs->y1 + uvs->y2) * 0.5;
+        uv_res.x0 = (uvs->x1 + uvs->x2) * 0.5f;
+        uv_res.y0 = (uvs->y1 + uvs->y2) * 0.5f;
         uv_res.x1 = pax_flerp4(preset[1].x, -preset[1].y, uvs->x0, uvs->x1, uvs->x3, uvs->x2);
         uv_res.y1 = pax_flerp4(preset[1].x, -preset[1].y, uvs->y0, uvs->y1, uvs->y3, uvs->y2);
         for (size_t i = 0; i < size - 1; i++) {

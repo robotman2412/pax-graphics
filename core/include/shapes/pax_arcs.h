@@ -4,7 +4,10 @@
 #ifndef PAX_ARCS_H
 #define PAX_ARCS_H
 
+#include "pax_config.h"
 #include "pax_types.h"
+
+PAX_HEADER_BEGIN
 
 #ifdef __cplusplus
 extern "C" {
@@ -75,5 +78,7 @@ void pax_shade_outline_arc(
 #ifdef __cplusplus
 }
 #endif //__cplusplus
+
+PAX_HEADER_END
 
 #endif // PAX_ARCS_H

@@ -4,7 +4,10 @@
 #ifndef PAX_MISC_H
 #define PAX_MISC_H
 
+#include "pax_config.h"
 #include "pax_types.h"
+
+PAX_HEADER_BEGIN
 
 #ifdef __cplusplus
 extern "C" {
@@ -119,5 +122,7 @@ void pax_buf_scroll(pax_buf_t *buf, pax_col_t placeholder, int x, int y);
 #ifdef __cplusplus
 }
 #endif //__cplusplus
+
+PAX_HEADER_END
 
 #endif // PAX_MISC_H

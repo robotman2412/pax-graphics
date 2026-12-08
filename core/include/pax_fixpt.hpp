@@ -6,6 +6,8 @@
 
 #include "pax_config.h"
 
+PAX_HEADER_BEGIN
+
 #if !CONFIG_PAX_USE_FIXED_POINT
 typedef float fixpt_t;
 
@@ -49,7 +51,7 @@ class fixpt_t {
                             : (a > 0 ? FIXPT_RAW_MAX : FIXPT_RAW_MIN))
         return (div_tmp <= FIXPT_RAW_MIN) ? FIXPT_RAW_MIN :
                (div_tmp >= FIXPT_RAW_MAX) ? FIXPT_RAW_MAX :
-                                            div_tmp;
+                                            (fixpt_raw_t)div_tmp;
         // clang-format on
     }
     static constexpr fixpt_raw_t _mul(fixpt_raw_t a, fixpt_raw_t b) {
@@ -57,14 +59,14 @@ class fixpt_t {
         #define mul_tmp (((fixpt_long_raw_t)a * (fixpt_long_raw_t)b) >> PAX_FIXPT_FRAC_BITS)
         return (mul_tmp <= FIXPT_RAW_MIN) ? FIXPT_RAW_MIN :
                (mul_tmp >= FIXPT_RAW_MAX) ? FIXPT_RAW_MAX :
-                                            mul_tmp;
+                                            (fixpt_raw_t)mul_tmp;
         // clang-format on
     }
     template <typename T> static constexpr fixpt_raw_t _from(T in) {
         // clang-format off
         return (in >= FIXPT_MAX) ? FIXPT_RAW_MAX :
                (in <= FIXPT_MIN) ? FIXPT_RAW_MIN :
-                                   in * PAX_FIXPT_MUL;
+                                   (fixpt_raw_t)(in * PAX_FIXPT_MUL);
         // clang-format on
     }
     template <typename T> static constexpr T _to(fixpt_raw_t in) {
@@ -129,10 +131,10 @@ class fixpt_t {
         return raw_value;
     }
     constexpr operator char() const {
-        return _to<int>(raw_value);
+        return (char)_to<int>(raw_value);
     }
     constexpr operator short() const {
-        return _to<int>(raw_value);
+        return (short)_to<int>(raw_value);
     }
     constexpr operator int() const {
         return _to<int>(raw_value);
@@ -452,4 +454,7 @@ static inline constexpr bool operator>(fixpt_t a, double b) {
 }
 
 #endif // !CONFIG_PAX_USE_FIXED_POINT
+
+PAX_HEADER_END
+
 #endif // FIXPT_HPP

@@ -4,7 +4,10 @@
 #ifndef PAX_DRAWING_HELPERS_H
 #define PAX_DRAWING_HELPERS_H
 
+#include "pax_config.h"
 #include "pax_gfx.h"
+
+PAX_HEADER_BEGIN
 
 #ifdef __cplusplus
 extern "C" {
@@ -178,5 +181,7 @@ void pax_line_unshaded(pax_buf_t *buf, pax_col_t color,
 #ifdef __cplusplus
 } // extern "C"
 #endif //__cplusplus
+
+PAX_HEADER_END
 
 #endif // PAX_DRAWING_HELPERS_H

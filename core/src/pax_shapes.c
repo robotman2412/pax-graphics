@@ -117,14 +117,14 @@ void pax_vectorise_bezier_part(pax_vec2f *ptr, size_t max_points, pax_4vec2f con
 
     #if CONFIG_PAX_USE_EXPENSIVE_BEZIER
 
-    // Start with just three points: start, T=0.5 and end.
+    // Start with just three points: start, T=0.5f and end.
     bezier_point_t *points = calloc(max_points, sizeof(bezier_point_t));
     if (!points) {
         PAX_ERROR(PAX_ERR_NOMEM);
         return;
     }
     points[0]       = pax_calc_bezier(t_from, control_points);
-    points[1]       = pax_calc_bezier((t_from + t_to) * 0.5, control_points);
+    points[1]       = pax_calc_bezier((t_from + t_to) * 0.5f, control_points);
     points[2]       = pax_calc_bezier(t_to, control_points);
     size_t n_points = 3;
 
@@ -143,7 +143,7 @@ void pax_vectorise_bezier_part(pax_vec2f *ptr, size_t max_points, pax_4vec2f con
     while (n_points < max_points) {
         // Find the segment to bifurcate.
         qsort(lines, n_lines, sizeof(bezier_segment_t), bezier_bifurcate_comp);
-        float new_part   = (lines[0].from->part + lines[0].to->part) * 0.5;
+        float new_part   = (lines[0].from->part + lines[0].to->part) * 0.5f;
         // Create a point at the average T.
         points[n_points] = pax_calc_bezier(new_part, control_points);
         // Bifurcate the line.

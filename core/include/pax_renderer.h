@@ -4,8 +4,11 @@
 #ifndef PAX_RENDERER_H
 #define PAX_RENDERER_H
 
-#include "pax_gfx.h"
+#include "pax_config.h"
 #include "pax_matrix.h"
+#include "pax_types.h"
+
+PAX_HEADER_BEGIN
 
 #ifdef __cplusplus
 extern "C" {
@@ -92,5 +95,7 @@ void pax_set_renderer(pax_render_engine_t const *engine, void *init_cookie);
 #ifdef __cplusplus
 } // extern "C"
 #endif //__cplusplus
+
+PAX_HEADER_END
 
 #endif // PAX_RENDERER_H

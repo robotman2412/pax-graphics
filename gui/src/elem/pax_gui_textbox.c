@@ -5,6 +5,7 @@
 #include "pax_gui_util.h"
 
 #include <malloc.h>
+#include <stddef.h>
 #include <string.h>
 
 
@@ -64,7 +65,7 @@ void pgui_calc2_textbox(
         text->shrink_to_fit,
         text->text,
         text->text_len,
-        text->cursor,
+        (ptrdiff_t)text->cursor,
         bounds,
         text->text_halign,
         text->text_valign
@@ -266,9 +267,9 @@ pgui_resp_t pgui_event_textbox(
                     return PGUI_RESP_CAPTURED_ERR;
                 }
                 // Start typing.
-                elem->flags |= PGUI_FLAG_ACTIVE;
-                elem->flags |= PGUI_FLAG_DIRTY;
-                text->cursor = text->text_len;
+                elem->flags  |= PGUI_FLAG_ACTIVE;
+                elem->flags  |= PGUI_FLAG_DIRTY;
+                text->cursor  = text->text_len;
             }
             return PGUI_RESP_CAPTURED;
         }

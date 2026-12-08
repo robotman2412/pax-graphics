@@ -8,6 +8,31 @@
 #include <stddef.h>
 #include <stdint.h>
 
+// These let you ignore certain warnings on PAX headers in warning-heavy projects.
+#ifndef PAX_IGNORED_WARNINGS
+    #ifdef __clang__
+        #define PAX_IGNORED_WARNINGS                                                                                   \
+            _Pragma("GCC diagnostic ignored \"-Wfloat-equal\"");                                                       \
+            _Pragma("GCC diagnostic ignored \"-Wimplicit-float-conversion\"");                                         \
+            _Pragma("GCC diagnostic ignored \"-Wdouble-promotion\"");                                                  \
+            _Pragma("GCC diagnostic ignored \"-Wconversion\"");
+    #else
+        #define PAX_IGNORED_WARNINGS                                                                                   \
+            _Pragma("GCC diagnostic ignored \"-Wfloat-equal\"");                                                       \
+            _Pragma("GCC diagnostic ignored \"-Wfloat-conversion\"");                                                  \
+            _Pragma("GCC diagnostic ignored \"-Wdouble-promotion\"");                                                  \
+            _Pragma("GCC diagnostic ignored \"-Wconversion\"");
+    #endif
+#endif
+#ifndef PAX_HEADER_BEGIN
+    #define PAX_HEADER_BEGIN _Pragma("GCC diagnostic push") PAX_IGNORED_WARNINGS
+#endif
+#ifndef PAX_HEADER_END
+    #define PAX_HEADER_END _Pragma("GCC diagnostic pop")
+#endif
+
+PAX_HEADER_BEGIN
+
 #ifndef PAX_ENDIAN
     #ifndef __has_include
         #define __has_include(...) 0
@@ -83,7 +108,7 @@
 #endif
 
 #ifndef CONFIG_PAX_COMPILE_ESP32P4_PPA_RENDERER
-    #if CONFIG_IDF_TARGET_ESP32P4
+    #ifdef CONFIG_IDF_TARGET_ESP32P4
         // Compile in the ESP32-P4 hybrid renderer.
         #define CONFIG_PAX_COMPILE_ESP32P4_PPA_RENDERER true
     #else
@@ -93,7 +118,7 @@
 #endif
 
 #ifndef CONFIG_PAX_COMPILE_ASYNC_RENDERER
-    #if PAX_COMPILE_ASYNC_RENDERER_NONE
+    #ifdef PAX_COMPILE_ASYNC_RENDERER_NONE
         // Compile in async renderer.
         // Set to 0 to disable, 1 for async single-threaded only, 2 for async single- or multi-threaded.
         #define CONFIG_PAX_COMPILE_ASYNC_RENDERER 0
@@ -147,5 +172,7 @@
     // Uses 8 or 16 bytes of stack space per glyph for 32-bit and 64-bit systems respectively.
     #define CONFIG_PAX_TEXT_BUCKET_SIZE 32
 #endif
+
+PAX_HEADER_END
 
 #endif // PAX_CONFIG_H

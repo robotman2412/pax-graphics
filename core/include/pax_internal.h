@@ -5,11 +5,14 @@
 #define PAX_INTERNAL_H
 
 #include "helpers/pax_precalculated.h"
+#include "pax_config.h"
 #include "pax_gfx.h"
 
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
+
+PAX_HEADER_BEGIN
 
 #ifdef __cplusplus
 extern "C" {
@@ -409,8 +412,8 @@ static inline __attribute__((always_inline)) uint8_t pax_mul8(uint8_t a, uint8_t
 }
 
 static inline __attribute__((always_inline)) pax_col_t pax_col_tint_inlined(pax_col_t a, pax_col_t b) {
-    return pax_mul8(a >> 24, b >> 24) << 24 | pax_mul8(a >> 16, b >> 16) << 16 | pax_mul8(a >> 8, b >> 8) << 8
-           | pax_mul8(a, b);
+    return (uint32_t)pax_mul8(a >> 24, b >> 24) << 24 | (uint32_t)pax_mul8((uint8_t)(a >> 16), (uint8_t)(b >> 16)) << 16
+           | (uint32_t)pax_mul8((uint8_t)(a >> 8), (uint8_t)(b >> 8)) << 8 | (uint32_t)pax_mul8((uint8_t)a, (uint8_t)b);
 }
 
 // Merges the two colors, based on alpha.
@@ -444,8 +447,8 @@ static inline __attribute__((always_inline)) int pax_clamped_index(pax_buf_t con
 
 // UV interpolation helper for the circle methods.
 static inline float pax_flerp4(float x, float y, float e0, float e1, float e2, float e3) {
-    x       = x * 0.5 + 0.5;
-    y       = y * -0.5 + 0.5;
+    x       = x * 0.5f + 0.5f;
+    y       = y * -0.5f + 0.5f;
     float a = e0 + (e1 - e0) * x;
     float b = e2 + (e3 - e2) * x;
     return a + (b - a) * y;
@@ -453,7 +456,7 @@ static inline float pax_flerp4(float x, float y, float e0, float e1, float e2, f
 
 // Reverse endianness for 16-bit things.
 PAX_PERF_CRITICAL_ATTR static inline uint16_t pax_rev_endian_16(uint16_t in) {
-    return (in >> 8) | (in << 8);
+    return (uint16_t)(((unsigned)in >> 8) | ((unsigned)in << 8));
 }
 
 // Reverse endianness for 24-bit things.
@@ -492,5 +495,7 @@ pax_2vec2f pax_internal_text_generic(
 #ifdef __cplusplus
 }
 #endif //__cplusplus
+
+PAX_HEADER_END
 
 #endif // PAX_INTERNAL_H

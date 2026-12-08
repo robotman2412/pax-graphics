@@ -4,7 +4,10 @@
 #ifndef PAX_LINES_H
 #define PAX_LINES_H
 
+#include "pax_config.h"
 #include "pax_types.h"
+
+PAX_HEADER_BEGIN
 
 #ifdef __cplusplus
 extern "C" {
@@ -37,5 +40,7 @@ void pax_shade_line(
 #ifdef __cplusplus
 }
 #endif //__cplusplus
+
+PAX_HEADER_END
 
 #endif // PAX_LINES_H

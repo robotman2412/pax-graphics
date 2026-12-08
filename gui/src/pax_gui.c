@@ -8,6 +8,7 @@
 #include "pax_internal.h"
 
 #include <math.h>
+#include <stddef.h>
 
 static char const TAG[] = "pax-gui";
 
@@ -606,7 +607,7 @@ void pgui_set_selection(pgui_elem_t *elem, ptrdiff_t selection) {
     if (selection < 0) {
         selection = -1;
     } else if ((size_t)selection >= elem->children_len) {
-        selection = elem->children_len - 1;
+        selection = (ptrdiff_t)elem->children_len - 1;
     }
     if (elem->selected == selection)
         return;
@@ -708,7 +709,7 @@ void pgui_print_debug_info_recursive(pgui_elem_t *elem) {
 
 // Append a child to a container element.
 bool pgui_child_append(pgui_elem_t *parent, pgui_elem_t *child) {
-    return parent && pgui_child_insert(parent, parent->children_len, child);
+    return parent && pgui_child_insert(parent, (ptrdiff_t)parent->children_len, child);
 }
 
 // Insert a child element at a specific index, shifting siblings after it.
@@ -723,7 +724,11 @@ bool pgui_child_insert(pgui_elem_t *parent, ptrdiff_t index, pgui_elem_t *child)
     if (!mem)
         return false;
     parent->children = mem;
-    memmove(parent->children + index + 1, parent->children + index, parent->children_len - index);
+    memmove(
+        parent->children + index + 1,
+        parent->children + index,
+        (parent->children_len - (size_t)index) * sizeof(pgui_elem_t *)
+    );
     parent->children[index] = child;
     parent->children_len++;
     if (parent->type->child) {
@@ -741,12 +746,12 @@ pgui_elem_t *pgui_child_replace(pgui_elem_t *parent, ptrdiff_t index, pgui_elem_
     if (index < 0)
         return NULL;
     if ((size_t)index >= parent->children_len) {
-        void *mem = realloc(parent->children, sizeof(void *) * (index + 1));
+        void *mem = realloc(parent->children, sizeof(pgui_elem_t *) * ((size_t)index + 1));
         if (!mem)
             return NULL;
         parent->children = mem;
-        memset(parent->children + parent->children_len, 0, (index + 1 - parent->children_len) * sizeof(void *));
-        parent->children_len = index + 1;
+        memset(parent->children + parent->children_len, 0, ((size_t)index + 1 - parent->children_len) * sizeof(void *));
+        parent->children_len = (size_t)index + 1;
     }
     pgui_elem_t *prev       = parent->children[index];
     parent->children[index] = child;
@@ -776,7 +781,11 @@ pgui_elem_t *pgui_child_remove_i(pgui_elem_t *parent, ptrdiff_t index) {
     if (index < 0 || (size_t)index >= parent->children_len)
         return NULL;
     pgui_elem_t *removed = parent->children[index];
-    memmove(parent->children + index, parent->children + index + 1, parent->children_len - index - 1);
+    memmove(
+        parent->children + index,
+        parent->children + index + 1,
+        (parent->children_len - (size_t)index - 1) * sizeof(pgui_elem_t *)
+    );
     parent->children_len--;
     void *mem        = realloc(parent->children, sizeof(void *) * parent->children_len);
     parent->children = mem ?: parent->children;
@@ -873,6 +882,7 @@ pax_vec2i pgui_get_pos(pgui_elem_t *elem) {
 // Get a base type by ID.
 pgui_type_t const *pgui_type_get(pgui_type_id_t base_type) {
     switch (base_type) {
+        case PGUI_TYPE_ID_CUSTOM:
         default: return NULL;
         case PGUI_TYPE_ID_BUTTON: return &pgui_type_button;
         case PGUI_TYPE_ID_TEXT: return &pgui_type_text;

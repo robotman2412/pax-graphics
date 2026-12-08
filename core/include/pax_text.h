@@ -4,13 +4,16 @@
 #ifndef PAX_TEXT_H
 #define PAX_TEXT_H
 
+#include "pax_config.h"
+#include "pax_types.h"
+
+#include <string.h>
+
+PAX_HEADER_BEGIN
+
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-#include "pax_gfx.h"
-
-#include <string.h>
 
 /* ====== UTF-8 UTILITIES ====== */
 
@@ -155,5 +158,7 @@ static inline pax_vec2f pax_text_size(pax_font_t const *font, float font_size, c
 #ifdef __cplusplus
 } // extern "C"
 #endif
+
+PAX_HEADER_END
 
 #endif // PAX_TEXT_H

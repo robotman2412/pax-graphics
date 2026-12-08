@@ -4,11 +4,14 @@
 #include "renderer/pax_renderer_soft.h"
 
 #include "helpers/pax_drawing_helpers.h"
+#include "pax_config.h"
 #include "pax_internal.h"
 #include "pax_orientation.h"
 #include "pax_types.h"
 
 #include <math.h>
+
+PAX_IGNORED_WARNINGS
 
 
 
@@ -171,6 +174,7 @@ void pax_swr_scaled_image(
             tex_end   = (pax_vec2f){1, 0};
             swap_xy   = true;
             break;
+        default: __builtin_unreachable();
     }
     if (top_orientation & 4) {
         tex_start = (pax_vec2f){1 - tex_start.x, tex_start.y};
@@ -326,6 +330,7 @@ __attribute__((always_inline)) static inline void swr_blit_impl(
         case PAX_O_ROT_CCW_FLIP_H:  top_pos.y = top_dims.y-1-top_pos0.y; top_pos.x = top_dims.x-1-top_pos0.x; break;
         case PAX_O_ROT_HALF_FLIP_H: top_pos.x =              top_pos0.x; top_pos.y = top_dims.y-1-top_pos0.y; break;
         case PAX_O_ROT_CW_FLIP_H:   top_pos.y =              top_pos0.y; top_pos.x =              top_pos0.x; break;
+        default: __builtin_unreachable();
     }
     switch (top_orientation & 7) {
         case PAX_O_UPRIGHT:         dx =  1; dy =  1; swap = false; break;
@@ -336,6 +341,7 @@ __attribute__((always_inline)) static inline void swr_blit_impl(
         case PAX_O_ROT_CCW_FLIP_H:  dx = -1; dy = -1; swap = true;  break;
         case PAX_O_ROT_HALF_FLIP_H: dx =  1; dy = -1; swap = false; break;
         case PAX_O_ROT_CW_FLIP_H:   dx =  1; dy =  1; swap = true;  break;
+        default: __builtin_unreachable();
     }
     // clang-format on
     if (swap) {
@@ -494,6 +500,7 @@ __attribute__((always_inline)) static inline void pax_swr_blit_char_impl(
         case PAX_O_ROT_CCW_FLIP_H:  dx = -buf->width; dy = -1;          break;
         case PAX_O_ROT_HALF_FLIP_H: dx =  1;          dy = -buf->width; break;
         case PAX_O_ROT_CW_FLIP_H:   dx =  buf->width; dy =  1;          break;
+        default: __builtin_unreachable();
     }
 #else
     dx = 1;

@@ -4,7 +4,10 @@
 #ifndef PAX_CIRCLES_H
 #define PAX_CIRCLES_H
 
+#include "pax_config.h"
 #include "pax_types.h"
+
+PAX_HEADER_BEGIN
 
 #ifdef __cplusplus
 extern "C" {
@@ -42,5 +45,7 @@ void pax_vectorise_circle(pax_vec2f *output, size_t num_points, float x, float y
 #ifdef __cplusplus
 }
 #endif //__cplusplus
+
+PAX_HEADER_END
 
 #endif // PAX_CIRCLES_H

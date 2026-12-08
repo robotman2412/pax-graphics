@@ -3,11 +3,14 @@
 
 #pragma once
 
+#include "pax_config.h"
+
+#include <math.h>
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
 
-#include <math.h>
+PAX_HEADER_BEGIN
 
 #ifdef __cplusplus
     #define PAX_CXX_Vecf_union union
@@ -298,12 +301,11 @@ PAX_CXX_Vecf_union struct_pax_1vec2f {
 
         // Unifies a this vector (it's magnitude will be 1).
         // Does not work for vectors with all zero.
-        pax::Vec2f   &
-        unify();
+        pax::Vec2f &unify();
     // Calculate magnitude of vector.
-    float magnitude();
+    float           magnitude();
     // Calculate magnitude squared of vector.
-    float squareMagnitude();
+    float           squareMagnitude();
 #endif //__cplusplus
 };
 
@@ -469,8 +471,7 @@ PAX_CXX_Vecf_union struct_pax_recti {
     PAX_CXX_Vec2i_INDEX()
 
         // Comparator.
-        bool
-        operator==(pax::Recti const &other) const {
+        bool operator==(pax::Recti const &other) const {
         return x == other.x && y == other.y && w == other.w && h == other.h;
     }
     // Comparator.
@@ -557,8 +558,7 @@ PAX_CXX_Vecf_union struct_pax_rectf {
     PAX_CXX_Vec2f_INDEX()
 
         // Comparator.
-        bool
-        operator==(pax::Rectf const &other) const {
+        bool operator==(pax::Rectf const &other) const {
         return x == other.x && y == other.y && w == other.w && h == other.h;
     }
     // Comparator.
@@ -805,3 +805,5 @@ inline pax::Matrix2f pax::Matrix2f::operator*(pax::Matrix2f const &rhs) {
 }
 
 #endif //__cplusplus
+
+PAX_HEADER_END

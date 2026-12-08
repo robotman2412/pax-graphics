@@ -6,6 +6,8 @@
 
 #include "pax_types.h"
 
+PAX_HEADER_BEGIN
+
 #ifdef __cplusplus
 extern "C" {
 #endif //__cplusplus
@@ -40,5 +42,7 @@ pax_font_t const *pax_get_font(char const *name);
 #ifdef __cplusplus
 }
 #endif //__cplusplus
+
+PAX_HEADER_END
 
 #endif // PAX_FONTS_H

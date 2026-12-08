@@ -4,7 +4,10 @@
 #ifndef PAX_RECTS_H
 #define PAX_RECTS_H
 
+#include "pax_config.h"
 #include "pax_types.h"
+
+PAX_HEADER_BEGIN
 
 #ifdef __cplusplus
 extern "C" {
@@ -63,5 +66,7 @@ void pax_shade_outline_rect(
 #ifdef __cplusplus
 }
 #endif //__cplusplus
+
+PAX_HEADER_END
 
 #endif // PAX_RECTS_H

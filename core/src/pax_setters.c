@@ -1,6 +1,7 @@
 
 // SPDX-License-Identifier: MIT
 
+#include "pax_config.h"
 #include "pax_internal.h"
 #include "pax_shaders.h"
 
@@ -48,6 +49,7 @@ void pax_get_setters(
     #define PAX_DEF_BUF_TYPE_RGB(bpp, r, g, b, name)                                                                   \
         case name: *range_merger = pax_range_merger_##r##g##b##rgb; break;
     #include "helpers/pax_buf_type.inc"
+        default: __builtin_unreachable();
     }
 #else
     *range_merger = pax_range_merger_generic;
@@ -79,6 +81,8 @@ void pax_get_setters(
                 *range_setter = pax_range_setter_32bpp;
             }
             break;
+
+        default: __builtin_unreachable();
     }
 #else
     *range_setter = pax_range_setter_generic;
@@ -134,6 +138,8 @@ void pax_get_setters(
                 *setter = pax_index_setter_32bpp;
             }
             break;
+
+        default: __builtin_unreachable();
     }
 }
 
@@ -217,6 +223,7 @@ void pax_index_setter_1bpp(pax_buf_t *buf, pax_col_t color, int index) {
         case (5): *ptr = (*ptr & 0xdf) | (color << 5); break;
         case (6): *ptr = (*ptr & 0xbf) | (color << 6); break;
         case (7): *ptr = (*ptr & 0x7f) | (color << 7); break;
+        default: __builtin_unreachable();
     }
 }
 
@@ -230,6 +237,7 @@ void pax_index_setter_2bpp(pax_buf_t *buf, pax_col_t color, int index) {
         case (1): *ptr = (*ptr & 0xf3) | (color << 2); break;
         case (2): *ptr = (*ptr & 0xcf) | (color << 4); break;
         case (3): *ptr = (*ptr & 0x3f) | (color << 6); break;
+        default: __builtin_unreachable();
     }
 }
 
@@ -320,7 +328,7 @@ void pax_range_setter_1bpp(pax_buf_t *buf, pax_col_t color, int index, int count
         pax_index_setter_1bpp(buf, color, i);
         i++;
     }
-    memset(buf->buf_8bpp + i / 8, color * 0xff, (index + count - i) / 8);
+    memset(buf->buf_8bpp + i / 8, (int)color * 0xff, (size_t)(index + count - i) / 8);
     i += (index + count - i) / 8 * 8;
     while (i < index + count) {
         pax_index_setter_1bpp(buf, color, i);
@@ -340,7 +348,7 @@ void pax_range_setter_2bpp(pax_buf_t *buf, pax_col_t color, int index, int count
         pax_index_setter_2bpp(buf, color, i);
         i++;
     }
-    memset(buf->buf_8bpp + i / 4, color * 0x55, (index + count - i) / 4);
+    memset(buf->buf_8bpp + i / 4, (int)color * 0x55, (size_t)(index + count - i) / 4);
     i += (index + count - i) / 4 * 4;
     while (i < index + count) {
         pax_index_setter_2bpp(buf, color, i);
@@ -360,7 +368,7 @@ void pax_range_setter_4bpp(pax_buf_t *buf, pax_col_t color, int index, int count
         pax_index_setter_4bpp(buf, color, i);
         i++;
     }
-    memset(buf->buf_8bpp + i / 2, color * 0x11, (index + count - i) / 2);
+    memset(buf->buf_8bpp + i / 2, (int)color * 0x11, (size_t)(index + count - i) / 2);
     i += (index + count - i) / 2 * 2;
     if (i < index + count) {
         pax_index_setter_4bpp(buf, color, i);
@@ -370,7 +378,7 @@ void pax_range_setter_4bpp(pax_buf_t *buf, pax_col_t color, int index, int count
 // Sets a raw value range from a 8BPP buffer.
 void pax_range_setter_8bpp(pax_buf_t *buf, pax_col_t color, int index, int count) {
     getter_setter_bounds_check(buf, index, count);
-    memset(buf->buf_8bpp + index, color, count);
+    memset(buf->buf_8bpp + index, (int)color, (size_t)count);
 }
 
 // Sets a raw value range from a 16BPP buffer.
@@ -708,6 +716,8 @@ void pax_get_col_conv(pax_buf_t const *buf, pax_col_conv_t *col2buf, pax_col_con
             *col2buf = pax_col_conv_dummy;
             *buf2col = pax_col_conv_dummy;
             break;
+
+        default: __builtin_unreachable();
     }
 }
 

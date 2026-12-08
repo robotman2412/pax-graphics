@@ -9,6 +9,8 @@
 
 #include <math.h>
 
+PAX_HEADER_BEGIN
+
 #ifdef __cplusplus
     #include <atomic>
 using atomic_int = std::atomic<int>;
@@ -20,16 +22,12 @@ using atomic_int = std::atomic<int>;
 extern "C" {
 #endif //__cplusplus
 
-#ifndef M_PI
-    #define M_PI 3.141592653589793
-#endif
-
 /* ===== VERSION INFORMATION =====*/
 
 // The version of PAX font files used by the font loader.
 #define PAX_FONT_LOADER_VERSION 1
 // The version of the shader schema.
-// Currently, schema version 0 is accepted and is interpreted as shaders as of v1.0.0.
+// Currently, schema version 0 is accepted and is interpreted as shaders as of v1.0.0f.
 #define PAX_SHADER_VERSION      1
 // The identifier used by shaders for software rendering.
 // A different ID is interpreted as belonging to an incompatble method of rendering.
@@ -742,5 +740,7 @@ struct pax_render_engine {
 #ifdef __cplusplus
 }
 #endif //__cplusplus
+
+PAX_HEADER_END
 
 #endif // PAX_TYPES_H

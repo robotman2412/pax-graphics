@@ -81,8 +81,8 @@ pax_col_t pax_shader_font_bmp_aa(pax_col_t tint, pax_col_t existing, int x, int 
     (void)y;
 
     // Correct UVs for the offset caused by filtering.
-    u                -= 0.5;
-    v                -= 0.5;
+    u                -= 0.5f;
+    v                -= 0.5f;
     // Get texture coords, round down instead of round to 0.
     int      glyph_x  = floorf(u);
     int      glyph_y  = floorf(v);
@@ -188,8 +188,8 @@ pax_col_t pax_shader_texture_aa(pax_col_t tint, pax_col_t existing, int x, int y
         v *= image->height;
     }
     // Correct UVs for the offset caused by filtering.
-    u -= 0.5;
-    v -= 0.5;
+    u -= 0.5f;
+    v -= 0.5f;
 
     // Get texture coords, round down instead of round to 0.
     int   tex_x = floorf(u);

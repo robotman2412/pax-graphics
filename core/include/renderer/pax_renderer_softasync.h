@@ -4,8 +4,11 @@
 #ifndef PAX_RENDERER_SOFTASYNC_H
 #define PAX_RENDERER_SOFTASYNC_H
 
+#include "pax_config.h"
 #include "pax_gfx.h"
 #include "pax_renderer.h"
+
+PAX_HEADER_BEGIN
 
 #ifdef __cplusplus
 extern "C" {
@@ -87,5 +90,7 @@ extern pax_render_engine_t const pax_render_engine_softasync;
 #ifdef __cplusplus
 } // extern "C"
 #endif //__cplusplus
+
+PAX_HEADER_END
 
 #endif // PAX_RENDERER_SOFTASYNC_H

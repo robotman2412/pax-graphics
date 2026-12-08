@@ -50,7 +50,7 @@ pax_buf_type_info_t pax_buf_type_info(pax_buf_type_t type) __attribute__((const)
 // Determine how much capacity a certain buffer initialisation needs.
 static inline size_t pax_buf_calc_size_dynamic(int width, int height, pax_buf_type_t type) {
     pax_buf_type_info_t info = pax_buf_type_info(type);
-    return (info.bpp * width * height + 7) >> 3;
+    return ((size_t)info.bpp * (size_t)width * (size_t)height + 7) >> 3;
 }
 
 #define PAX__STATIC_BUF_TYPE_HELPER(bpp, palette, grey, a, r, g, b, name)                                              \
@@ -179,15 +179,15 @@ void      pax_mark_dirty2(pax_buf_t *buf, int x, int y, int width, int height);
 
 // Multiplicatively decreases alpha based on a float.
 static inline pax_col_t pax_col_reduce_alpha(pax_col_t in, float coeff) {
-    return ((pax_col_t)(((in & 0xff000000) * coeff)) & 0xff000000) | (in & 0x00ffffff);
+    return ((pax_col_t)(((float)(in & 0xff000000) * coeff)) & 0xff000000) | (in & 0x00ffffff);
 }
 // Combines RGB.
 static inline pax_col_t pax_col_rgb(uint8_t r, uint8_t g, uint8_t b) {
-    return 0xff000000 | (r << 16) | (g << 8) | b;
+    return 0xff000000 | ((unsigned)r << 16) | ((unsigned)g << 8) | b;
 }
 // Combines ARGB.
 static inline pax_col_t pax_col_argb(uint8_t a, uint8_t r, uint8_t g, uint8_t b) {
-    return (a << 24) | (r << 16) | (g << 8) | b;
+    return ((unsigned)a << 24) | ((unsigned)r << 16) | ((unsigned)g << 8) | b;
 }
 
 // Converts HSV to RGB, ranges are 0-255.

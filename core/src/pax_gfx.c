@@ -554,7 +554,7 @@ void PRIVATE_pax_undo_col_hsv(pax_col_t in, uint16_t *h, uint8_t *s, uint8_t *v)
     // Factor out saturation.
     *s = ~low;
 
-    // How I inverted the function (where 1.0=0xff):
+    // How I inverted the function (where 1.0f=0xff):
 
     // middle = lerp(s, 1, X)
     // middle = 1 + s * (X - 1)
@@ -679,7 +679,7 @@ pax_col_t pax_col_tint(pax_col_t col, pax_col_t tint) {
 static uint32_t col_error(pax_col_t _a, pax_col_t _b) {
     pax_col_union_t a = {.col = _a};
     pax_col_union_t b = {.col = _b};
-    return abs(a.a - b.a) * 4 + abs(a.r - b.r) + abs(a.g - b.g) + abs(a.b - b.b);
+    return (uint32_t)(abs(a.a - b.a) * 4 + abs(a.r - b.r) + abs(a.g - b.g) + abs(a.b - b.b));
 }
 
 // Finds the closes color in a palette.

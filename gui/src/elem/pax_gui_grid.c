@@ -4,7 +4,8 @@
 #include "pax_gui.h"
 #include "pax_gui_internal.h"
 #include "pax_gui_util.h"
-#include "pax_internal.h"
+
+#include <stddef.h>
 
 static char const TAG[] = "pax-gui";
 
@@ -13,10 +14,10 @@ static char const TAG[] = "pax-gui";
 // Initialize grid struct.
 static bool grid_init_impl(pgui_grid_t *elem, pax_vec2i num_cells) {
     elem->cells         = num_cells;
-    elem->row_height    = calloc(num_cells.y, sizeof(int));
-    elem->col_width     = calloc(num_cells.x, sizeof(int));
-    elem->row_resizable = calloc(num_cells.y, sizeof(bool));
-    elem->col_resizable = calloc(num_cells.x, sizeof(bool));
+    elem->row_height    = calloc((size_t)num_cells.y, sizeof(int));
+    elem->col_width     = calloc((size_t)num_cells.x, sizeof(int));
+    elem->row_resizable = calloc((size_t)num_cells.y, sizeof(bool));
+    elem->col_resizable = calloc((size_t)num_cells.x, sizeof(bool));
     if (!elem->row_height || !elem->col_width || !elem->row_resizable || !elem->col_resizable) {
         free(elem->row_height);
         free(elem->col_width);
@@ -24,8 +25,8 @@ static bool grid_init_impl(pgui_grid_t *elem, pax_vec2i num_cells) {
         free(elem->col_resizable);
         return false;
     }
-    memset(elem->row_resizable, 1, num_cells.y);
-    memset(elem->col_resizable, 1, num_cells.x);
+    memset(elem->row_resizable, 1, (size_t)num_cells.y);
+    memset(elem->col_resizable, 1, (size_t)num_cells.x);
     return true;
 }
 
@@ -63,7 +64,7 @@ void pgui_calc1_grid(pax_vec2i gfx_size, pax_vec2i pos, pgui_elem_t *elem, pgui_
         for (size_t i = 0; i < elem->children_len; i++) {
             if (elem->children[i] && (elem->children[i]->type->attr & PGUI_ATTR_SELECTABLE)
                 && !(elem->children[i]->flags & PGUI_FLAG_HIDDEN)) {
-                elem->selected            = i;
+                elem->selected            = (ptrdiff_t)i;
                 elem->children[i]->flags |= PGUI_FLAG_HIGHLIGHT | PGUI_FLAG_DIRTY;
                 elem->flags              |= PGUI_FLAG_DIRTY;
                 elem->flags              &= ~PGUI_FLAG_HIGHLIGHT;
@@ -246,9 +247,9 @@ static pgui_resp_t pgui_grid_next(pgui_elem_t *elem, pgui_theme_t const *theme, 
     // Current index.
     ptrdiff_t i = elem->selected;
     if (next) {
-        i = (i + 1) % elem->children_len;
+        i = (i + 1) % (ptrdiff_t)elem->children_len;
     } else {
-        i = (i + elem->children_len - 1) % elem->children_len;
+        i = (i + (ptrdiff_t)elem->children_len - 1) % (ptrdiff_t)elem->children_len;
     }
 
     while (i != i0) {
@@ -280,9 +281,9 @@ static pgui_resp_t pgui_grid_next(pgui_elem_t *elem, pgui_theme_t const *theme, 
             return PGUI_RESP_CAPTURED;
         }
         if (next) {
-            i = (i + 1) % elem->children_len;
+            i = (i + 1) % (ptrdiff_t)elem->children_len;
         } else {
-            i = (i + elem->children_len - 1) % elem->children_len;
+            i = (i + (ptrdiff_t)elem->children_len - 1) % (ptrdiff_t)elem->children_len;
         }
     }
 
@@ -391,7 +392,7 @@ pgui_resp_t pgui_event_grid(
             // Select lowest-indexed selectable child.
             for (size_t i = 0; i < elem->children_len; i++) {
                 if (elem->children[i] && (elem->children[i]->type->attr & PGUI_ATTR_SELECTABLE)) {
-                    elem->selected            = i;
+                    elem->selected            = (ptrdiff_t)i;
                     elem->children[i]->flags |= PGUI_FLAG_HIGHLIGHT | PGUI_FLAG_DIRTY;
                     elem->flags              |= PGUI_FLAG_DIRTY;
                     elem->flags              &= ~PGUI_FLAG_HIGHLIGHT;

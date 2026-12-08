@@ -20,8 +20,10 @@ static char const *TAG = "pax_text";
 // Returns how many bytes were read.
 // Sets the decoded UTF-8 using a pointer.
 // If the string terminates early or contains invalid unicode, U+FFFD is returned.
-size_t pax_utf8_getch_l(char const *cstr, size_t cstr_len, uint32_t *out) {
-    char len, mask;
+size_t pax_utf8_getch_l(char const *cstr0, size_t cstr_len, uint32_t *out) {
+    uint8_t const *cstr = (uint8_t const *)cstr0;
+    size_t         len;
+    uint8_t        mask;
     if (!*cstr || !cstr_len) {
         // Null pointer.
         *out = 0xfffd; // Something something invalid UTF8.
@@ -49,7 +51,7 @@ size_t pax_utf8_getch_l(char const *cstr, size_t cstr_len, uint32_t *out) {
     }
 
     *out = 0;
-    for (int i = 0; i < len; i++) {
+    for (size_t i = 0; i < len; i++) {
         if (!cstr_len || !*cstr) {
             *out = 0xfffd; // Something something invalid UTF8.
             return 0;
@@ -132,8 +134,8 @@ static void pixel_aligned_render(
     float               height
 ) {
     // Offset and pixel-align co-ordinates.
-    x = floorf(0.5 + x + ctx->matrix.a2);
-    y = floorf(0.5 + y + ctx->matrix.b2);
+    x = floorf(0.5f + x + ctx->matrix.a2);
+    y = floorf(0.5f + y + ctx->matrix.b2);
     pax_mark_dirty2(ctx->buf, x, y, width, height);
 
 #if CONFIG_PAX_COMPILE_ORIENTATION
@@ -188,22 +190,22 @@ static void dispatch_glyph(
     pax_text_render_t *ctx, pax_vec2f pos, float scale, pax_font_range_t const *range, pax_text_rsdata_t rsdata
 ) {
     float mat_scale = ctx->matrix.a0 * scale;
-    if (ctx->matrix.a0 > 0 && fabsf(ctx->matrix.a0 - ctx->matrix.b1) < 0.01 && fabsf(mat_scale - (int)mat_scale) < 0.01
-        && matrix_2d_is_identity2(ctx->matrix)) {
+    if (ctx->matrix.a0 > 0 && fabsf(ctx->matrix.a0 - ctx->matrix.b1) < 0.01f
+        && fabsf(mat_scale - (int)mat_scale) < 0.01f && matrix_2d_is_identity2(ctx->matrix)) {
         // This can be optimized to the special text blitting function.
         // Apply the matrix's scale and translation to the glyph position (no rotation/shear possible here).
         pax_vec2i blit_pos = {
             (int)floorf(ctx->matrix.a0 * pos.x + ctx->matrix.a2 + 0.5f),
             (int)floorf(ctx->matrix.a0 * pos.y + ctx->matrix.b2 + 0.5f),
         };
-        ctx->renderfuncs->blit_char(ctx->buf, ctx->color, blit_pos, floorf(mat_scale + 0.5), rsdata);
+        ctx->renderfuncs->blit_char(ctx->buf, ctx->color, blit_pos, floorf(mat_scale + 0.5f), rsdata);
         return;
     }
 
     // Set up shader.
     pax_shader_t shader = {
         .schema_version    = 1,
-        .schema_complement = ~1,
+        .schema_complement = (uint8_t)~1,
         .renderer_id       = PAX_RENDERER_ID_SWR,
         .callback_args     = (void *)&rsdata,
         .alpha_promise_0   = true,
@@ -371,6 +373,7 @@ static pax_vec2f text_line_generic_impl(
                     dims = text_bitmap_mono(ctx, do_render, pos, scale, range, glyph);
                     break;
                 case PAX_FONT_TYPE_BITMAP_VAR: dims = text_bitmap_var(ctx, do_render, pos, scale, range, glyph); break;
+                default: dims = (pax_vec2f){0, 0};
             }
         } else {
             // Ignore it for now.
@@ -490,7 +493,7 @@ pax_2vec2f pax_internal_text_generic(
         }
         text      += next_line;
         len       -= next_line;
-        cursorpos -= next_line;
+        cursorpos -= (ptrdiff_t)next_line;
         pos.y     += ctx->font_size;
     }
 
@@ -567,7 +570,7 @@ static size_t pax_calc_range_size(pax_font_range_t const *range, bool include_st
     size_t size       = include_structs ? sizeof(pax_font_range_t) : 0;
     if (range->type == PAX_FONT_TYPE_BITMAP_MONO) {
         // Based on array CALCULATION.
-        size_t bytes_per_line  = (range->bitmap_mono.width * range->bitmap_mono.bpp + 7) / 8;
+        size_t bytes_per_line  = (size_t)(range->bitmap_mono.width * range->bitmap_mono.bpp + 7) / 8;
         size                  += range_size * range->bitmap_mono.height * bytes_per_line;
         return size;
 
@@ -583,7 +586,7 @@ static size_t pax_calc_range_size(pax_font_range_t const *range, bool include_st
         }
 
         // Calculate length.
-        size_t bytes_per_line  = (max_index.draw_w * range->bitmap_var.bpp + 7) / 8;
+        size_t bytes_per_line  = (size_t)(max_index.draw_w * range->bitmap_var.bpp + 7) / 8;
         size                  += max_index.index + bytes_per_line * max_index.draw_h;
 
         if (include_structs) {
@@ -956,9 +959,9 @@ void pax_store_font(FILE *fd, pax_font_t const *font) {
                 pax_bmpv_t bmpv = range->bitmap_var.dims[x];
 
                 // Bitmap draw X offset.
-                xwritenum_assert(bmpv.draw_x, sizeof(uint8_t), fd);
+                xwritenum_assert((uint64_t)bmpv.draw_x, sizeof(int8_t), fd);
                 // Bitmap draw Y offset.
-                xwritenum_assert(bmpv.draw_y, sizeof(uint8_t), fd);
+                xwritenum_assert((uint64_t)bmpv.draw_y, sizeof(int8_t), fd);
                 // Bitmap drawn width.
                 xwritenum_assert(bmpv.draw_w, sizeof(uint8_t), fd);
                 // Bitmap drawn height.

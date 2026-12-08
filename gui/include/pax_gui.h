@@ -261,61 +261,61 @@ typedef struct {
 
 
 // GUI element inheritable flag: Hidden.
-#define PGUI_FLAG_HIDDEN   0x00000001
+#define PGUI_FLAG_HIDDEN   0x00000001U
 // GUI element inheritable flag: Inactive.
 // Buttons can't be pressed, inputs can't be edited.
-#define PGUI_FLAG_INACTIVE 0x00000002
+#define PGUI_FLAG_INACTIVE 0x00000002U
 // GUI element inheritable flag: Needs re-draw.
-#define PGUI_FLAG_DIRTY    0x00000004
+#define PGUI_FLAG_DIRTY    0x00000004U
 
 // Bitmask of inheritable flags.
 #define PGUI_FLAGS_INHERITABLE 0x000000ff
 
 // GUI element flag: Do not draw background.
-#define PGUI_FLAG_NOBACKGROUND 0x00000100
+#define PGUI_FLAG_NOBACKGROUND 0x00000100U
 // GUI element flag: Do not draw border.
-#define PGUI_FLAG_NOBORDER     0x00000200
+#define PGUI_FLAG_NOBORDER     0x00000200U
 // GUI grid flag: Do not draw separators between cells.
-#define PGUI_FLAG_NOSEPARATOR  0x00000400
+#define PGUI_FLAG_NOSEPARATOR  0x00000400U
 // GUI element flag: Button pressed / dropdown opened.
-#define PGUI_FLAG_ACTIVE       0x00000800
+#define PGUI_FLAG_ACTIVE       0x00000800U
 // GUI element flag: Draw as highlighted.
-#define PGUI_FLAG_HIGHLIGHT    0x00001000
+#define PGUI_FLAG_HIGHLIGHT    0x00001000U
 // GUI element flag: Do not add padding.
-#define PGUI_FLAG_NOPADDING    0x00002000
+#define PGUI_FLAG_NOPADDING    0x00002000U
 // GUI element flag: Fixed width.
-#define PGUI_FLAG_FIX_WIDTH    0x00004000
+#define PGUI_FLAG_FIX_WIDTH    0x00004000U
 // GUI element flag: Fixed height.
-#define PGUI_FLAG_FIX_HEIGHT   0x00008000
+#define PGUI_FLAG_FIX_HEIGHT   0x00008000U
 // GUI element flag: Always selected; use for top-level interactive element.
 // Also use this flag if your element is in a container but should always be selected by it.
-#define PGUI_FLAG_TOPLEVEL     0x00010000
+#define PGUI_FLAG_TOPLEVEL     0x00010000U
 // GUI element flag: Disable rounding.
-#define PGUI_FLAG_NOROUNDING   0x00020000
+#define PGUI_FLAG_NOROUNDING   0x00020000U
 
 // GUI attribute: Type is selectable.
-#define PGUI_ATTR_SELECTABLE 0x00000001
+#define PGUI_ATTR_SELECTABLE 0x00000001U
 // GUI attribute: Type can have scrollbars.
 // Elements with this type won't have their content size set to their actual size.
-#define PGUI_ATTR_SCROLLABLE 0x00000002
+#define PGUI_ATTR_SCROLLABLE 0x00000002U
 // GUI attribute: Absolute child position.
 // Elements with this type use absolute coordinates for their immediate children.
-#define PGUI_ATTR_ABSPOS     0x00000004
+#define PGUI_ATTR_ABSPOS     0x00000004U
 // GUI attribute: Element can have children.
 // Elements with this type are allowed to contain child elements.
-#define PGUI_ATTR_CONTAINER  0x00000008
+#define PGUI_ATTR_CONTAINER  0x00000008U
 // GUI attribute: Type describes a label.
 // Default colors, label minimum size.
-#define PGUI_ATTR_TEXT       0x00000100
+#define PGUI_ATTR_TEXT       0x00000100U
 // GUI attribute: Type describes a button.
 // Button colors, input minimum size.
-#define PGUI_ATTR_BUTTON     0x00000200
+#define PGUI_ATTR_BUTTON     0x00000200U
 // GUI attribute: Type describes an input.
 // Input colors, input minimum size.
-#define PGUI_ATTR_INPUT      0x00000400
+#define PGUI_ATTR_INPUT      0x00000400U
 // GUI attribute: Type describes a dropdown.
 // Dropdown colors, input minimum size.
-#define PGUI_ATTR_DROPDOWN   0x00000800
+#define PGUI_ATTR_DROPDOWN   0x00000800U
 
 // Base GUI element.
 typedef struct pgui_elem pgui_elem_t;

@@ -4,9 +4,10 @@
 #ifndef PAX_SHADERS_H
 #define PAX_SHADERS_H
 
-#include "pax_fonts.h"
-#include "pax_gfx.h"
+#include "pax_config.h"
 #include "pax_types.h"
+
+PAX_HEADER_BEGIN
 
 #ifdef __cplusplus
 extern "C" {
@@ -49,5 +50,7 @@ pax_col_t pax_shader_texture_aa(pax_col_t tint, pax_col_t existing, int x, int y
 #ifdef __cplusplus
 }
 #endif //__cplusplus
+
+PAX_HEADER_END
 
 #endif // PAX_SHADERS_H

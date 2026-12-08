@@ -15,7 +15,7 @@ static pax_quadf const dummy_quad_uvs = {.x0 = 0, .y0 = 0, .x1 = 1, .y1 = 0, .x2
 static int pax_pick_arc_divs(matrix_2d_t const *matrix, float r, float a0, float a1) {
     float c_r = r * sqrtf(matrix->a0 * matrix->a0 + matrix->b0 * matrix->b0)
                 * sqrtf(matrix->a1 * matrix->a1 + matrix->b1 * matrix->b1);
-    int n_div;
+    int   n_div;
     if (c_r > 30) {
         n_div = (a1 - a0) / M_PI * 24;
     } else if (c_r > 7) {
@@ -371,8 +371,8 @@ void pax_shade_arc(
 
     // Prepare some UVs to apply to the triangle.
     pax_trif tri_uvs;
-    tri_uvs.x0 = (uvs->x0 + uvs->x1 + uvs->x2 + uvs->x3) * 0.25;
-    tri_uvs.y0 = (uvs->y0 + uvs->y1 + uvs->y2 + uvs->y3) * 0.25;
+    tri_uvs.x0 = (uvs->x0 + uvs->x1 + uvs->x2 + uvs->x3) * 0.25f;
+    tri_uvs.y0 = (uvs->y0 + uvs->y1 + uvs->y2 + uvs->y3) * 0.25f;
 
     tri_uvs.x1 = pax_flerp4(x0, y0, uvs->x0, uvs->x1, uvs->x3, uvs->x2);
     tri_uvs.y1 = pax_flerp4(x0, y0, uvs->y0, uvs->y1, uvs->y3, uvs->y2);

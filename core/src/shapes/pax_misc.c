@@ -470,9 +470,9 @@ static void draw_image_impl(
 
     // Fallback: have to render as transformed rectangles (images that are not axis-aligned).
     if (has_alpha) {
-        pax_shade_rect(base, -1, &PAX_SHADER_TEXTURE(top), NULL, x, y, width, height);
+        pax_shade_rect(base, 0xffffffff, &PAX_SHADER_TEXTURE(top), NULL, x, y, width, height);
     } else {
-        pax_shade_rect(base, -1, &PAX_SHADER_TEXTURE_OP(top), NULL, x, y, width, height);
+        pax_shade_rect(base, 0xffffffff, &PAX_SHADER_TEXTURE_OP(top), NULL, x, y, width, height);
     }
 }
 
@@ -547,7 +547,7 @@ void pax_buf_scroll(pax_buf_t *buf, pax_col_t placeholder, int x, int y) {
     // Pixel index offset for the copy.
     ptrdiff_t off   = x + y * buf->width;
     // Number of pixels that must be copied.
-    size_t    count = buf->width * buf->height - labs(off);
+    size_t    count = (size_t)(buf->width * buf->height - labs(off));
 
     // Bit index version of the offset.
     ptrdiff_t bit_off   = buf->type_info.bpp * off;
@@ -569,13 +569,13 @@ void pax_buf_scroll(pax_buf_t *buf, pax_col_t placeholder, int x, int y) {
         // If it does not, an expensive copy must be performed.
         if (off > 0) {
             for (size_t i = count - 1; i != SIZE_MAX; i--) {
-                pax_col_t value = buf->getter(buf, off + i);
+                pax_col_t value = buf->getter(buf, (size_t)off + i);
                 buf->setter(buf, value, i);
             }
         } else {
             for (size_t i = 0; i < count; i++) {
                 pax_col_t value = buf->getter(buf, i);
-                buf->setter(buf, value, off + i);
+                buf->setter(buf, value, (size_t)off + i);
             }
         }
     }

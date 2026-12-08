@@ -4,7 +4,10 @@
 #ifndef PAX_ORIENTATION_H
 #define PAX_ORIENTATION_H
 
+#include "pax_config.h"
 #include "pax_types.h"
+
+PAX_HEADER_BEGIN
 
 #ifdef __cplusplus
 extern "C" {
