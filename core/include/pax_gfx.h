@@ -88,7 +88,7 @@ static inline size_t pax_buf_calc_size_dynamic(int width, int height, pax_buf_ty
 // Determine how much capacity a certain buffer initialisation needs.
 // Assumes `type` is literally the type name; use `pax_buf_calc_size_dynamic` for dynamic info.
 #define PAX_BUF_CALC_SIZE(width, height, type)                                                                         \
-    (((size_t)PAX_GET_BPP(type) * (size_t)(width) * (size_t)(height) + 7) >> 3)
+    (((size_t)PAX_GET_BPP(type) * (size_t)(width) * (size_t)(height) + 7U) >> 3U)
 
 // Initialize a buffer where the `pax_buf_t` struct is user-managed.
 // If `mem` is `NULL`, a new area is allocated.
