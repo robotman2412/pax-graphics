@@ -7,6 +7,7 @@
 #include "pax_config.h"
 #include "pax_types.h"
 
+#include <stdio.h>
 #include <string.h>
 
 PAX_HEADER_BEGIN
