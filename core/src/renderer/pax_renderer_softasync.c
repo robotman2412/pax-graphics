@@ -592,21 +592,28 @@ __attribute__((always_inline)) static inline void pax_sasr_blit_char_impl_2(
 #endif
     // clang-format on
 
-    // Calculate correct multiplier for alpha.
-    uint8_t  bitmask   = (1 << rsdata.bpp) - 1;
-    uint16_t alpha_mul = (0xff00 / bitmask);
-    if (!direct_set) {
-        // Premultiply the color's alpha.
-        alpha_mul  = alpha_mul * ((color >> 24) + (color >> 31)) / 256;
-        color     &= 0x00ffffff;
-    } else {
-        // Pre-convert the color.
-        color = buf->col2buf(buf, color);
-    }
-
     // Clip char.
     pax_recti dims;
     if (blit_char_clip(effective_clip, pos, scale, &dims, rsdata)) {
+        // Calculate correct multiplier for alpha.
+        uint8_t  bitmask   = (1 << rsdata.bpp) - 1;
+        uint16_t alpha_mul = 0;
+        if (!direct_set) {
+            switch (rsdata.bpp) {
+                case 1: alpha_mul = 0xff00; break;
+                case 2: alpha_mul = 0x5500; break;
+                case 4: alpha_mul = 0x1100; break;
+                case 8: alpha_mul = 0x0100; break;
+                default: __builtin_unreachable();
+            }
+            // Premultiply the color's alpha.
+            alpha_mul  = alpha_mul * ((color >> 24) + (color >> 31)) >> 8;
+            color     &= 0x00ffffff;
+        } else {
+            // Pre-convert the color.
+            color = buf->col2buf(buf, color);
+        }
+
         // Char is not (entirely) outside framebuffer.
         int x_increment = 1, y_increment = 2;
         #if CONFIG_PAX_COMPILE_ORIENTATION
@@ -628,25 +635,29 @@ __attribute__((always_inline)) static inline void pax_sasr_blit_char_impl_2(
 
 
         // Calculate drawing parameters.
-        int bits_dy = rsdata.row_stride << 3;
-        int offset  = (pos.x + pos.y * buf->width) + (dims.x * dx + dims.y * dy);
+        int     bits_dy     = rsdata.row_stride << 3;
+        int     offset      = (pos.x + pos.y * buf->width) + (dims.x * dx + dims.y * dy);
+        int32_t fract_scale = (1 << 20) / scale;
 
         // Actual blit loop.
         for (int y = dims.y; y < dims.y + dims.h; y += y_increment) {
             int next_y_offset = offset + y_increment * dy;
+            int bitmap_y      = (y * fract_scale) >> 20;
+            int bit_y         = bitmap_y * bits_dy;
             for (int x = dims.x; x < dims.x + dims.w; x += x_increment) {
                 // Extract value from character bitmap.
-                int     bit   = x / scale * rsdata.bpp + y / scale * bits_dy;
-                uint8_t value = (rsdata.bitmap[bit >> 3] >> (bit & 7)) & bitmask;
-                // Multiply value into 0-255 range.
-                value         = (value * alpha_mul) >> 8;
+                int     bitmap_x = (x * fract_scale) >> 20;
+                int     bit      = bitmap_x * rsdata.bpp + bit_y;
+                uint8_t value    = (rsdata.bitmap[bit >> 3] >> (bit & 7)) & bitmask;
 
                 if (direct_set) {
                     // Directly set the pixel.
-                    if (value >= 128) {
+                    if (value) {
                         buf->setter(buf, color, offset);
                     }
                 } else {
+                    // Multiply value into 0-255 range.
+                    value            = (value * alpha_mul) >> 8;
                     // Perform correct alpha-blending.
                     pax_col_t top    = color | (value << 24);
                     pax_col_t base   = buf->buf2col(buf, buf->getter(buf, offset));
