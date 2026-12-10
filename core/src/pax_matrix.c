@@ -6,6 +6,7 @@
 
 /* ============ MATRIX =========== */
 
+#if CONFIG_PAX_COMPILE_MATRIX
 // 2D rotation matrix: represents a 2D shearing.
 matrix_2d_t matrix_2d_rotate(float angle) {
     float cos_res = cosf(-angle);
@@ -18,14 +19,16 @@ matrix_2d_t matrix_2d_multiply(matrix_2d_t a, matrix_2d_t b) {
     // [a b c] [p q r] [ap+bs aq+bt ar+bu+c]
     // [d e f]*[s t u]=[dp+es dq+et dr+eu+f]
     // [0 0 1] [0 0 1] [0     0     1      ]
-    return (matrix_2d_t
-    ){.arr
-      = {a.a0 * b.a0 + a.a1 * b.b0,
-         a.a0 * b.a1 + a.a1 * b.b1,
-         a.a0 * b.a2 + a.a1 * b.b2 + a.a2,
-         a.b0 * b.a0 + a.b1 * b.b0,
-         a.b0 * b.a1 + a.b1 * b.b1,
-         a.b0 * b.a2 + a.b1 * b.b2 + a.b2}};
+    return (matrix_2d_t){
+        .arr = {
+            a.a0 * b.a0 + a.a1 * b.b0,
+            a.a0 * b.a1 + a.a1 * b.b1,
+            a.a0 * b.a2 + a.a1 * b.b2 + a.a2,
+            a.b0 * b.a0 + a.b1 * b.b0,
+            a.b0 * b.a1 + a.b1 * b.b1,
+            a.b0 * b.a2 + a.b1 * b.b2 + a.b2,
+        },
+    };
 }
 
 // 2D matrix: applies the transformation that a represents on to a point.
@@ -45,6 +48,7 @@ pax_vec2f matrix_2d_transform_alt(matrix_2d_t a, pax_vec2f b) {
         a.b0 * b.x + a.b1 * b.y + a.b2,
     };
 }
+#endif // CONFIG_PAX_COMPILE_MATRIX
 
 // Convert the rectangle to one that covers the same area but with positive size.
 pax_recti pax_recti_abs(pax_recti a) {
@@ -118,6 +122,7 @@ pax_vec2f pax_vec2f_unify(pax_vec2f vec) {
 
 
 
+#if CONFIG_PAX_COMPILE_MATRIX
 // Apply the given matrix to the stack.
 void pax_apply_2d(pax_buf_t *buf, matrix_2d_t a) {
     PAX_BUF_CHECK(buf);
@@ -160,3 +165,4 @@ void pax_reset_2d(pax_buf_t *buf, bool full) {
     }
     buf->stack_2d.value = matrix_2d_identity();
 }
+#endif // CONFIG_PAX_COMPILE_MATRIX

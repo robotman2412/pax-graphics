@@ -221,7 +221,9 @@ static void *pax_sasr_worker(void *_args)
         } else if (task.type == PAX_TASK_TEXT) {
             args->renderfuncs->text(
                 task.buffer,
+    #if CONFIG_PAX_COMPILE_MATRIX
                 task.text_matrix,
+    #endif
                 task.color,
                 task.text.font,
                 task.text.font_size,
@@ -963,8 +965,10 @@ void pax_mcrw0_blit_char(pax_buf_t *buf, pax_col_t color, pax_vec2i pos, int sca
 
 // Draw a string of text in the bitmapped format.
 void pax_mcrw0_text(
-    pax_buf_t        *buf,
-    matrix_2d_t       matrix,
+    pax_buf_t *buf,
+        #if CONFIG_PAX_COMPILE_MATRIX
+    matrix_2d_t matrix,
+        #endif
     pax_col_t         color,
     pax_font_t const *font,
     float             font_size,
@@ -982,7 +986,9 @@ void pax_mcrw0_text(
         .color       = color,
         .font        = font,
         .font_size   = font_size,
-        .matrix      = matrix,
+        #if CONFIG_PAX_COMPILE_MATRIX
+        .matrix = matrix,
+        #endif
     };
     pax_internal_text_generic(&ctx, pos, text, text_len, cursorpos, halign, valign);
 }
@@ -1091,8 +1097,10 @@ void pax_mcrw1_blit_char(pax_buf_t *buf, pax_col_t color, pax_vec2i pos, int sca
 
 // Draw a string of text in the bitmapped format.
 void pax_mcrw1_text(
-    pax_buf_t        *buf,
-    matrix_2d_t       matrix,
+    pax_buf_t *buf,
+        #if CONFIG_PAX_COMPILE_MATRIX
+    matrix_2d_t matrix,
+        #endif
     pax_col_t         color,
     pax_font_t const *font,
     float             font_size,
@@ -1110,7 +1118,9 @@ void pax_mcrw1_text(
         .color       = color,
         .font        = font,
         .font_size   = font_size,
-        .matrix      = matrix,
+        #if CONFIG_PAX_COMPILE_MATRIX
+        .matrix = matrix,
+        #endif
     };
     pax_internal_text_generic(&ctx, pos, text, text_len, cursorpos, halign, valign);
 }
@@ -1326,8 +1336,10 @@ void pax_sasr_blit_char(pax_buf_t *buf, pax_col_t color, pax_vec2i pos, int scal
 
 // Draw a string of text in the bitmapped format.
 void pax_sasr_text(
-    pax_buf_t        *buf,
-    matrix_2d_t       matrix,
+    pax_buf_t *buf,
+    #if CONFIG_PAX_COMPILE_MATRIX
+    matrix_2d_t matrix,
+    #endif
     pax_col_t         color,
     pax_font_t const *font,
     float             font_size,
@@ -1348,10 +1360,12 @@ void pax_sasr_text(
         atomic_store(&str.ptr->refcount, is_multithreaded + 1);
     }
     pax_task_t task = {
-        .buffer         = buf,
-        .type           = PAX_TASK_TEXT,
-        .color          = color,
-        .text_matrix    = matrix,
+        .buffer = buf,
+        .type   = PAX_TASK_TEXT,
+        .color  = color,
+    #if CONFIG_PAX_COMPILE_MATRIX
+        .text_matrix = matrix,
+    #endif
         .text.font      = font,
         .text.font_size = font_size,
         .text.pos       = pos,

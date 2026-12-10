@@ -33,12 +33,14 @@ void pax_simple_line(pax_buf_t *buf, pax_col_t color, float x0, float y0, float 
 
 // Draw a line.
 void pax_draw_line(pax_buf_t *buf, pax_col_t color, float x0, float y0, float x1, float y1) {
+#if CONFIG_PAX_COMPILE_MATRIX
     PAX_BUF_CHECK(buf);
     if (!pax_do_draw_col(buf, color))
         return;
     // Apply transforms.
     matrix_2d_transform(buf->stack_2d.value, &x0, &y0);
     matrix_2d_transform(buf->stack_2d.value, &x1, &y1);
+#endif
     // Draw the line.
     pax_simple_line(buf, color, x0, y0, x1, y1);
 }
@@ -56,9 +58,11 @@ void pax_draw_thick_line(pax_buf_t *buf, pax_col_t color, float x0, float y0, fl
         {x1 - tangent.x, y1 - tangent.y},
         {x0 - tangent.x, y0 - tangent.y},
     };
+#if CONFIG_PAX_COMPILE_MATRIX
     for (int i = 0; i < 4; i++) {
         vert[i] = matrix_2d_transform_alt(buf->stack_2d.value, vert[i]);
     }
+#endif
     pax_dispatch_unshaded_quad(
         buf,
         color,
@@ -109,9 +113,11 @@ void pax_shade_line(
         v1 = 0;
     }
 
+#if CONFIG_PAX_COMPILE_MATRIX
     // Apply transforms.
     matrix_2d_transform(buf->stack_2d.value, &x0, &y0);
     matrix_2d_transform(buf->stack_2d.value, &x1, &y1);
+#endif
 
     if (!isfinite(x0) || !isfinite(y0) || !isfinite(x1) || !isfinite(y1)) {
         // We can't draw to infinity.

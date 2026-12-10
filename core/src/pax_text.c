@@ -109,6 +109,7 @@ size_t pax_utf8_seekprev_l(char const *cstr, size_t len, size_t cursor) {
 
 /* ======= DRAWING: TEXT ======= */
 
+#if CONFIG_PAX_COMPILE_MATRIX
 static uint64_t text_promise_callback_cutout(pax_buf_t *buf, pax_col_t tint, void *args0) {
     (void)buf;
     (void)tint;
@@ -138,7 +139,7 @@ static void pixel_aligned_render(
     y = floorf(0.5f + y + ctx->matrix.b2);
     pax_mark_dirty2(ctx->buf, x, y, width, height);
 
-#if CONFIG_PAX_COMPILE_ORIENTATION
+    #if CONFIG_PAX_COMPILE_ORIENTATION
     pax_rectf tmp = pax_orient_det_rectf(ctx->buf, (pax_rectf){x, y, width, height});
     x             = tmp.x;
     y             = tmp.y;
@@ -159,7 +160,7 @@ static void pixel_aligned_render(
         };
         uvs = &uvs_rotated;
     }
-#endif
+    #endif
 
     // Single core option.
     ctx->renderfuncs->shaded_rect(
@@ -184,11 +185,17 @@ static void pixel_aligned_render(
         }
     );
 }
+#endif // CONFIG_PAX_COMPILE_MATRIX
 
 // Dispatch the correct draw call for a glyph.
 static void dispatch_glyph(
     pax_text_render_t *ctx, pax_vec2f pos, float scale, pax_font_range_t const *range, pax_text_rsdata_t rsdata
 ) {
+#if !CONFIG_PAX_COMPILE_MATRIX
+    (void)range;
+    pax_vec2i blit_pos = {floorf(pos.x + 0.5f), floorf(pos.y + 0.5f)};
+    ctx->renderfuncs->blit_char(ctx->buf, ctx->color, blit_pos, floorf(scale + 0.5f), rsdata);
+#else // CONFIG_PAX_COMPILE_MATRIX
     float mat_scale = ctx->matrix.a0 * scale;
     if (ctx->matrix.a0 > 0 && fabsf(ctx->matrix.a0 - ctx->matrix.b1) < 0.01f
         && fabsf(mat_scale - (int)mat_scale) < 0.01f && matrix_2d_is_identity2(ctx->matrix)) {
@@ -247,16 +254,17 @@ static void dispatch_glyph(
         pax_vec2f p1 = matrix_2d_transform_alt(ctx->matrix, (pax_vec2f){pos.x + rsdata.w, pos.y});
         pax_vec2f p2 = matrix_2d_transform_alt(ctx->matrix, (pax_vec2f){pos.x + rsdata.w, pos.y + rsdata.h});
         pax_vec2f p3 = matrix_2d_transform_alt(ctx->matrix, (pax_vec2f){pos.x, pos.y + rsdata.h});
-#if CONFIG_PAX_COMPILE_ORIENTATION
+    #if CONFIG_PAX_COMPILE_ORIENTATION
         p0 = pax_orient_det_vec2f(ctx->buf, p0);
         p1 = pax_orient_det_vec2f(ctx->buf, p1);
         p2 = pax_orient_det_vec2f(ctx->buf, p2);
         p3 = pax_orient_det_vec2f(ctx->buf, p3);
-#endif
+    #endif
         pax_quadf shape
             = {.x0 = p0.x, .y0 = p0.y, .x1 = p1.x, .y1 = p1.y, .x2 = p2.x, .y2 = p2.y, .x3 = p3.x, .y3 = p3.y};
         ctx->renderfuncs->shaded_quad(ctx->buf, ctx->color, shape, &shader, uvs);
     }
+#endif // CONFIG_PAX_COMPILE_MATRIX
 }
 
 // Internal method for monospace bitmapped characters.
@@ -342,8 +350,10 @@ static pax_vec2f text_line_generic_impl(
         if ((size_t)cursorpos == i) {
             if (do_render) {
                 pax_vec2f p0 = pos;
-                pax_vec2f p1
-                    = matrix_2d_transform_alt(ctx->matrix, (pax_vec2f){pos.x, pos.y + scale * ctx->font->default_size});
+                pax_vec2f p1 = {pos.x, pos.y + scale * ctx->font->default_size};
+#if CONFIG_PAX_COMPILE_MATRIX
+                p1 = matrix_2d_transform_alt(ctx->matrix, (pax_vec2f){pos.x, pos.y + scale * ctx->font->default_size});
+#endif
                 pax_linef shape = {p0.x, p0.y, p1.x, p1.y};
                 ctx->renderfuncs->unshaded_line(ctx->buf, ctx->color, shape);
             }
@@ -386,8 +396,10 @@ static pax_vec2f text_line_generic_impl(
     if ((size_t)cursorpos == i) {
         if (do_render) {
             pax_vec2f p0 = pos;
-            pax_vec2f p1
-                = matrix_2d_transform_alt(ctx->matrix, (pax_vec2f){pos.x, pos.y + scale * ctx->font->default_size});
+            pax_vec2f p1 = {pos.x, pos.y + scale * ctx->font->default_size};
+#if CONFIG_PAX_COMPILE_MATRIX
+            p1 = matrix_2d_transform_alt(ctx->matrix, p1);
+#endif
             pax_linef shape = {p0.x, p0.y, p1.x, p1.y};
             ctx->renderfuncs->unshaded_line(ctx->buf, ctx->color, shape);
         }
@@ -520,7 +532,9 @@ pax_2vec2f pax_draw_text_adv(
     }
     pax_dispatch_text(
         buf,
+#if CONFIG_PAX_COMPILE_MATRIX
         buf->stack_2d.value,
+#endif
         color,
         font,
         font_size,

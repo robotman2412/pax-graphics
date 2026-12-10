@@ -399,6 +399,7 @@ void pax_outline_shape_cl(pax_buf_t *buf, pax_col_t color, size_t num_points, pa
 
 /* ===== POLYGON MANIPULATION ==== */
 
+#if CONFIG_PAX_COMPILE_MATRIX
 // Transforms a list of points using a given 2D matrix.
 // Overwrites the list's contents.
 void pax_transform_shape(size_t num_points, pax_vec2f *points, matrix_2d_t matrix) {
@@ -406,6 +407,7 @@ void pax_transform_shape(size_t num_points, pax_vec2f *points, matrix_2d_t matri
         matrix_2d_transform(matrix, &points[i].x, &points[i].y);
     }
 }
+#endif // CONFIG_PAX_COMPILE_MATRIX
 
 /*
 // Rounds a polygon with a uniform radius applied to all corners.

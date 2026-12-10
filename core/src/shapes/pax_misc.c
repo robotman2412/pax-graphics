@@ -310,6 +310,7 @@ void pax_blit_raw_rot_sized(
 
 
 
+#if CONFIG_PAX_COMPILE_MATRIX
 // Detect relative orientation and scale from transformation matrix.
 // Scale output given is before orientation is applied, and always positive.
 static bool try_detect_orientation(matrix_2d_t const *mtx, pax_orientation_t *rot_out, pax_vec2f *scale_out) {
@@ -359,6 +360,7 @@ static bool try_detect_orientation(matrix_2d_t const *mtx, pax_orientation_t *ro
 
     return true;
 }
+#endif // CONFIG_PAX_COMPILE_MATRIX
 
 // Optimized draw path for images whose transform is an exact 90-degree orientation
 // (rotation and/or flip), at any scale.
@@ -442,11 +444,18 @@ static void draw_image_impl(
     // Fast path: transform is an exact 90-degree orientation (rotation and/or flip), any scale.
     pax_orientation_t rot;
     pax_vec2f         scale;
+#if !CONFIG_PAX_COMPILE_MATRIX
+    rot = PAX_O_UPRIGHT;
+    scale = (pax_vec2f) {1, 1};
+#else
     if (try_detect_orientation(&base->stack_2d.value, &rot, &scale)) {
+#endif
         pax_vec2i top_dim = pax_buf_get_dims(top);
         if (fabsf(width * scale.x - top_dim.x) < 0.000001f && fabsf(height * scale.y - top_dim.y) < 0.000001f) {
+#if CONFIG_PAX_COMPILE_MATRIX
             x += base->stack_2d.value.a2;
             y += base->stack_2d.value.b2;
+#endif
             if (has_alpha) {
                 pax_draw_sprite_rot_sized(base, top, x, y, rot, 0, 0, top_dim.x, top_dim.y);
             } else {
@@ -459,12 +468,15 @@ static void draw_image_impl(
             // scale/flip bookkeeping is needed here.
             float x0 = x, y0 = y;
             float x1 = x + width, y1 = y + height;
+#if CONFIG_PAX_COMPILE_MATRIX
             matrix_2d_transform(base->stack_2d.value, &x0, &y0);
             matrix_2d_transform(base->stack_2d.value, &x1, &y1);
+#endif
             pax_rectf screen_pos = pax_rectf_abs((pax_rectf){x0, y0, x1 - x0, y1 - y0});
 
             draw_image_oriented(base, top, screen_pos, rot, !has_alpha);
         }
+#if CONFIG_PAX_COMPILE_MATRIX
         return;
     }
 
@@ -474,6 +486,7 @@ static void draw_image_impl(
     } else {
         pax_shade_rect(base, 0xffffffff, &PAX_SHADER_TEXTURE_OP(top), NULL, x, y, width, height);
     }
+#endif // CONFIG_PAX_COMPILE_MATRIX
 }
 
 // Draws an image at the image's normal size.

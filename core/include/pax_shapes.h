@@ -52,9 +52,11 @@ void pax_outline_shape_cl(pax_buf_t *buf, pax_col_t color, size_t num_points, pa
 
 /* ===== POLYGON MANIPULATION ==== */
 
+#if CONFIG_PAX_COMPILE_MATRIX
 // Transforms a list of points using a given 2D matrix.
 // Overwrites the list's contents.
 void pax_transform_shape(size_t num_points, pax_vec2f *points, matrix_2d_t matrix);
+#endif
 /*
 // Planned for a future version, but not implemented yet.
 

@@ -39,11 +39,10 @@ typedef struct struct_pax_3vec2f pax_trif;
 typedef struct struct_pax_4vec2f pax_quadf;
 typedef struct struct_pax_rectf  pax_rectf;
 
-/* Shape things. */
-
-/* Matrix stuff. */
+#if CONFIG_PAX_COMPILE_MATRIX
 typedef union matrix_2d        matrix_2d_t;
 typedef struct matrix_stack_2d matrix_stack_2d_t;
+#endif
 
 struct struct_pax_1vec2i {
     // Single point.
@@ -80,6 +79,7 @@ struct struct_pax_rectf {
     float x, y, w, h;
 };
 
+#if CONFIG_PAX_COMPILE_MATRIX
 // Simplified representation of a 2D matrix.
 // Excludes the bottom row, which is implicit.
 // The matrix looks like this:
@@ -95,9 +95,11 @@ union matrix_2d {
     // Array members of the matrix.
     float arr[6];
 };
+#endif
 
 
 
+#if CONFIG_PAX_COMPILE_MATRIX
 // Check whether the matrix exactly equals the identity matrix.
 static inline bool matrix_2d_is_identity(matrix_2d_t m) {
     return m.a0 == 1 && m.a1 == 0 && m.a2 == 0 && m.b0 == 0 && m.b1 == 1 && m.b2 == 0;
@@ -136,6 +138,7 @@ matrix_2d_t matrix_2d_multiply(matrix_2d_t a, matrix_2d_t b) __attribute__((cons
 void        matrix_2d_transform(matrix_2d_t a, float *x, float *y);
 // 2D matrix: applies the transformation that a represents on to a point.
 pax_vec2f   matrix_2d_transform_alt(matrix_2d_t a, pax_vec2f b) __attribute__((const));
+#endif
 
 // Convert the rectangle to one that covers the same area but with positive size.
 pax_recti pax_recti_abs(pax_recti a) __attribute__((const));

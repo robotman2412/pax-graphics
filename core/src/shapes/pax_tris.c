@@ -44,6 +44,7 @@ void pax_simple_tri(pax_buf_t *buf, pax_col_t color, float x0, float y0, float x
 
 // Draw a triangle.
 void pax_draw_tri(pax_buf_t *buf, pax_col_t color, float x0, float y0, float x1, float y1, float x2, float y2) {
+#if CONFIG_PAX_COMPILE_MATRIX
     PAX_BUF_CHECK(buf);
     if (!pax_do_draw_col(buf, color))
         return;
@@ -51,6 +52,7 @@ void pax_draw_tri(pax_buf_t *buf, pax_col_t color, float x0, float y0, float x1,
     matrix_2d_transform(buf->stack_2d.value, &x0, &y0);
     matrix_2d_transform(buf->stack_2d.value, &x1, &y1);
     matrix_2d_transform(buf->stack_2d.value, &x2, &y2);
+#endif // CONFIG_PAX_COMPILE_MATRIX
     // Draw the triangle.
     pax_simple_tri(buf, color, x0, y0, x1, y1, x2, y2);
 }
@@ -84,9 +86,11 @@ void pax_shade_tri(
     }
 
     PAX_BUF_CHECK(buf);
+#if CONFIG_PAX_COMPILE_MATRIX
     matrix_2d_transform(buf->stack_2d.value, &x0, &y0);
     matrix_2d_transform(buf->stack_2d.value, &x1, &y1);
     matrix_2d_transform(buf->stack_2d.value, &x2, &y2);
+#endif // CONFIG_PAX_COMPILE_MATRIX
 
     if (!isfinite(x0) || !isfinite(y0) || !isfinite(x1) || !isfinite(y1) || !isfinite(x2) || !isfinite(y2)) {
         // We can't draw to infinity.

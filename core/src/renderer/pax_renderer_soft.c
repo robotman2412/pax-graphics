@@ -587,8 +587,10 @@ void pax_swr_blit_char(pax_buf_t *buf, pax_col_t color, pax_vec2i pos, int scale
 
 // Draw a string of text in the bitmapped format.
 void pax_swr_text(
-    pax_buf_t        *buf,
-    matrix_2d_t       matrix,
+    pax_buf_t *buf,
+#if CONFIG_PAX_COMPILE_MATRIX
+    matrix_2d_t matrix,
+#endif
     pax_col_t         color,
     pax_font_t const *font,
     float             font_size,
@@ -606,7 +608,9 @@ void pax_swr_text(
         .color       = color,
         .font        = font,
         .font_size   = font_size,
-        .matrix      = matrix,
+#if CONFIG_PAX_COMPILE_MATRIX
+        .matrix = matrix,
+#endif
     };
     pax_internal_text_generic(&ctx, pos, text, text_len, cursorpos, halign, valign);
 }

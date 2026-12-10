@@ -283,11 +283,13 @@ typedef pax_col_t (*pax_shader_func_v1_t)(
     pax_col_t tint, pax_col_t existing, int x, int y, float u, float v, void *args
 );
 
+#if CONFIG_PAX_COMPILE_MATRIX
 // A simple linked list data structure used to store matrices in a stack.
 struct matrix_stack_2d {
     matrix_stack_2d_t *parent;
     matrix_2d_t        value;
 };
+#endif
 
 // A shader definition, used by pax_shade_ methods.
 struct pax_shader {
@@ -420,10 +422,12 @@ struct pax_text_render {
     // The renderer functions to use, if any.
     // Must block until all references passed are no longer needed.
     pax_render_funcs_t const *renderfuncs;
+#if CONFIG_PAX_COMPILE_MATRIX
     // The matrix transform to apply to glyphs being rendered.
-    matrix_2d_t               matrix;
+    matrix_2d_t matrix;
+#endif
     // The color to draw with.
-    pax_col_t                 color;
+    pax_col_t color;
 };
 
 // Internal temporary representation used for text rendering.
@@ -483,9 +487,11 @@ struct pax_task {
             // Whether to use a shader.
             bool         use_shader;
         };
+#if CONFIG_PAX_COMPILE_MATRIX
         // Text transform matrix.
         // Packed in here because text tasks never use a shader.
         matrix_2d_t text_matrix;
+#endif
     };
 
     union {
@@ -650,10 +656,12 @@ struct pax_buf {
     // Clip rectangle.
     // Shapes are only drawn inside the clip rectangle.
     // This excludes PNG decoding functions.
-    pax_recti         clip;
+    pax_recti clip;
+#if CONFIG_PAX_COMPILE_MATRIX
     // Matrix stack.
     // The top most entry is used to transform shapes.
     matrix_stack_2d_t stack_2d;
+#endif
 
     // Orientation setting.
     pax_orientation_t orientation;
@@ -709,8 +717,10 @@ struct pax_render_funcs {
     void (*blit_char)(pax_buf_t *buf, pax_col_t color, pax_vec2i pos, int scale, pax_text_rsdata_t rsdata);
     // Draw a string of text in the bitmapped format.
     void (*text)(
-        pax_buf_t        *buf,
-        matrix_2d_t       matrix,
+        pax_buf_t *buf,
+#if CONFIG_PAX_COMPILE_MATRIX
+        matrix_2d_t matrix,
+#endif
         pax_col_t         color,
         pax_font_t const *font,
         float             font_size,

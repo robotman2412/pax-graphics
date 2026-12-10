@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: MIT
 
 #include "pax_internal.h"
-#include "pax_orientation.h"
 
 #include <math.h>
 
@@ -12,10 +11,21 @@
 static pax_quadf const dummy_quad_uvs = {.x0 = 0, .y0 = 0, .x1 = 1, .y1 = 0, .x2 = 1, .y2 = 1, .x3 = 0, .y3 = 1};
 
 // Select a number of divisions for an arc.
-static int pax_pick_arc_divs(matrix_2d_t const *matrix, float r, float a0, float a1) {
+static int pax_pick_arc_divs(
+#if CONFIG_PAX_COMPILE_MATRIX
+    matrix_2d_t const *matrix,
+#endif
+    float r,
+    float a0,
+    float a1
+) {
+#if CONFIG_PAX_COMPILE_MATRIX
     float c_r = r * sqrtf(matrix->a0 * matrix->a0 + matrix->b0 * matrix->b0)
                 * sqrtf(matrix->a1 * matrix->a1 + matrix->b1 * matrix->b1);
-    int   n_div;
+#else
+    float c_r = r;
+#endif
+    int n_div;
     if (c_r > 30) {
         n_div = (a1 - a0) / M_PI * 24;
     } else if (c_r > 7) {
@@ -25,6 +35,10 @@ static int pax_pick_arc_divs(matrix_2d_t const *matrix, float r, float a0, float
     }
     return n_div <= 1 ? 1 : n_div;
 }
+
+#if !CONFIG_PAX_COMPILE_MATRIX
+    #define pax_pick_arc_divs(matrix, r, a0, a1) pax_pick_arc_divs(r, a0, a1)
+#endif
 
 
 

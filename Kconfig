@@ -1,4 +1,8 @@
 menu "PAX Graphics"
+	config PAX_COMPILE_MATRIX
+		bool "Support affine matrix transformations on all `pax_draw_` calls."
+		default y
+	
 	config PAX_BOUNDS_CHECK
 		bool "Add array index out of bounds checks to all PAX framebuffer access"
 		default n
@@ -59,8 +63,4 @@ menu "PAX Graphics"
 		bool "Whether to use 64-bit instead of 32-bit fixed-point arithmetic"
 		depends on PAX_USE_FIXED_POINT
 		default y
-	
-	config PAX_TEXT_BUCKET_SIZE
-		int "How many glyphs can be rendered at once before `pax_join()` is implicitly called"
-		default 32
 endmenu

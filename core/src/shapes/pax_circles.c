@@ -6,9 +6,20 @@
 
 
 // Select an appropriate precalculated circle.
-static size_t pax_pick_circle(matrix_2d_t const *matrix, float r, pax_vec2f const **vertex, pax_trif const **uv) {
+static size_t pax_pick_circle(
+#if CONFIG_PAX_COMPILE_MATRIX
+    matrix_2d_t const *matrix,
+#endif
+    float             r,
+    pax_vec2f const **vertex,
+    pax_trif const  **uv
+) {
+#if CONFIG_PAX_COMPILE_MATRIX
     float c_r = r * sqrtf(matrix->a0 * matrix->a0 + matrix->b0 * matrix->b0)
                 * sqrtf(matrix->a1 * matrix->a1 + matrix->b1 * matrix->b1);
+#else
+    float c_r = r;
+#endif
     if (c_r > 30) {
         *vertex = pax_precalc_circle_24;
         *uv     = pax_precalc_uv_circle_24;
@@ -23,6 +34,10 @@ static size_t pax_pick_circle(matrix_2d_t const *matrix, float r, pax_vec2f cons
         return 8;
     }
 }
+
+#if !CONFIG_PAX_COMPILE_MATRIX
+    #define pax_pick_circle(matrix, r, vertex, uv) pax_pick_circle(r, vertex, uv)
+#endif
 
 
 // Draw a circle, ignoring matrix transform.
@@ -41,6 +56,7 @@ void pax_draw_circle(pax_buf_t *buf, pax_col_t color, float x, float y, float r)
     pax_trif const  *uv_set;
     size_t           size = pax_pick_circle(&buf->stack_2d.value, r, &preset, &uv_set);
 
+#if CONFIG_PAX_COMPILE_MATRIX
     // Use the builtin matrix stuff to our advantage.
     pax_push_2d(buf);
     pax_apply_2d(buf, matrix_2d_translate(x, y));
@@ -50,6 +66,20 @@ void pax_draw_circle(pax_buf_t *buf, pax_col_t color, float x, float y, float r)
         pax_draw_tri(buf, color, preset[0].x, preset[0].y, preset[i].x, preset[i].y, preset[i + 1].x, preset[i + 1].y);
     }
     pax_pop_2d(buf);
+#else
+    for (size_t i = 0; i < size - 1; i++) {
+        pax_draw_tri(
+            buf,
+            color,
+            x + r * preset[0].x,
+            y + r * preset[0].y,
+            x + r * preset[i].x,
+            y + r * preset[i].y,
+            x + r * preset[i + 1].x,
+            y + r * preset[i + 1].y
+        );
+    }
+#endif
 }
 
 // Draw a hollow circle.
@@ -69,6 +99,7 @@ void pax_outline_circle(pax_buf_t *buf, pax_col_t color, float x, float y, float
     pax_trif const  *uv_set;
     size_t           size = pax_pick_circle(&buf->stack_2d.value, r, &preset, &uv_set);
 
+#if CONFIG_PAX_COMPILE_MATRIX
     // Use the builtin matrix stuff to our advantage.
     pax_push_2d(buf);
     pax_apply_2d(buf, matrix_2d_translate(x, y));
@@ -78,6 +109,11 @@ void pax_outline_circle(pax_buf_t *buf, pax_col_t color, float x, float y, float
         pax_draw_line(buf, color, preset[i].x, preset[i].y, preset[i + 1].x, preset[i + 1].y);
     }
     pax_pop_2d(buf);
+#else
+    for (size_t i = 0; i < size; i++) {
+        pax_draw_line(buf, color, x + r * preset[0].x, y + r * preset[0].y, x + r * preset[i].x, y + r * preset[i].y);
+    }
+#endif
 }
 
 // Draw a hollow circle.
@@ -103,10 +139,12 @@ void pax_shade_circle(
     pax_trif const  *uv_set;
     size_t           size = pax_pick_circle(&buf->stack_2d.value, r, &preset, &uv_set);
 
+#if CONFIG_PAX_COMPILE_MATRIX
     // Use the builtin matrix stuff to our advantage.
     pax_push_2d(buf);
     pax_apply_2d(buf, matrix_2d_translate(x, y));
     pax_apply_2d(buf, matrix_2d_scale(r, r));
+#endif
     if (uvs) {
         // UV interpolation required.
         pax_trif uv_res;
@@ -122,12 +160,21 @@ void pax_shade_circle(
                 color,
                 shader,
                 &uv_res,
+#if CONFIG_PAX_COMPILE_MATRIX
                 preset[0].x,
                 preset[0].y,
                 preset[i].x,
                 preset[i].y,
                 preset[i + 1].x,
                 preset[i + 1].y
+#else
+                x + r * preset[0].x,
+                y + r * preset[0].y,
+                x + r * preset[i].x,
+                y + r * preset[i].y,
+                x + r * preset[i + 1].x,
+                y + r * preset[i + 1].y
+#endif
             );
             uv_res.x1 = uv_res.x2;
             uv_res.y1 = uv_res.y2;
@@ -141,16 +188,27 @@ void pax_shade_circle(
                 color,
                 shader,
                 &uv_set[i],
+#if CONFIG_PAX_COMPILE_MATRIX
                 preset[0].x,
                 preset[0].y,
                 preset[i].x,
                 preset[i].y,
                 preset[i + 1].x,
                 preset[i + 1].y
+#else
+                x + r * preset[0].x,
+                y + r * preset[0].y,
+                x + r * preset[i].x,
+                y + r * preset[i].y,
+                x + r * preset[i + 1].x,
+                y + r * preset[i + 1].y
+#endif
             );
         }
     }
+#if CONFIG_PAX_COMPILE_MATRIX
     pax_pop_2d(buf);
+#endif
 }
 
 // Draw a circle outline with a shader.

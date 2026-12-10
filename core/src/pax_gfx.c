@@ -127,13 +127,15 @@ bool pax_buf_init(pax_buf_t *buf, void *mem, int width, int height, pax_buf_type
     }
     *buf = (pax_buf_t){
         // Buffer size information.
-        .type               = type,
-        .buf                = mem,
-        .width              = width,
-        .height             = height,
-        .type_info          = pax_buf_type_info(type),
-        // Defaults.
-        .stack_2d           = {.parent = NULL, .value = matrix_2d_identity()},
+        .type      = type,
+        .buf       = mem,
+        .width     = width,
+        .height    = height,
+        .type_info = pax_buf_type_info(type),
+// Defaults.
+#if CONFIG_PAX_COMPILE_MATRIX
+        .stack_2d = {.parent = NULL, .value = matrix_2d_identity()},
+#endif
         .reverse_endianness = false,
         // Memory management information.
         .do_free            = use_alloc,
@@ -154,6 +156,7 @@ bool pax_buf_init(pax_buf_t *buf, void *mem, int width, int height, pax_buf_type
 void pax_buf_destroy(pax_buf_t *buf) {
     PAX_BUF_CHECK(buf);
 
+#if CONFIG_PAX_COMPILE_MATRIX
     // Recursively unlink the matrix stack.
     matrix_stack_2d_t *current = buf->stack_2d.parent;
     while (current) {
@@ -161,6 +164,7 @@ void pax_buf_destroy(pax_buf_t *buf) {
         free(current);
         current = next;
     }
+#endif // CONFIG_PAX_COMPILE_MATRIX
 
     // Free allocated memory.
     if (buf->do_free) {

@@ -76,6 +76,11 @@ PAX_HEADER_BEGIN
     #define CONFIG_PAX_USE_FREERTOS false
 #endif
 
+#ifndef CONFIG_PAX_COMPILE_MATRIX
+    // Support affine matrix transformations on all `pax_draw_` calls.
+    #define CONFIG_PAX_COMPILE_MATRIX true
+#endif
+
 #ifndef CONFIG_PAX_BOUNDS_CHECK
     // Add array index out of bounds checks to all PAX framebuffer access.
     // WARNING: Enabling may significantly degrade performance.
@@ -164,13 +169,6 @@ PAX_HEADER_BEGIN
         // Whether to use 64-bit instead of 32-bit fixed-point arithmetic.
         #define CONFIG_PAX_USE_LONG_FIXED_POINT true
     #endif
-#endif
-
-#ifndef CONFIG_PAX_TEXT_BUCKET_SIZE
-    // How many glyphs can be rendered at once before `pax_join()` is implicitly called.
-    // Low numbers may significantly hamper text performance if using asynchronous rendering.
-    // Uses 8 or 16 bytes of stack space per glyph for 32-bit and 64-bit systems respectively.
-    #define CONFIG_PAX_TEXT_BUCKET_SIZE 32
 #endif
 
 PAX_HEADER_END

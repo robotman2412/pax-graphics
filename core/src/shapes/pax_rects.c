@@ -38,12 +38,15 @@ void pax_draw_rect(pax_buf_t *buf, pax_col_t color, float x, float y, float widt
     if (!pax_do_draw_col(buf, color))
         return;
 
+#if CONFIG_PAX_COMPILE_MATRIX
     if (matrix_2d_is_identity2(buf->stack_2d.value)) {
         // We don't need to use triangles here.
         matrix_2d_transform(buf->stack_2d.value, &x, &y);
         width  *= buf->stack_2d.value.a0;
         height *= buf->stack_2d.value.b1;
+#endif
         pax_simple_rect(buf, color, x, y, width, height);
+#if CONFIG_PAX_COMPILE_MATRIX
     } else {
         // Draw as a quad.
         matrix_2d_t mtx       = buf->stack_2d.value;
@@ -53,12 +56,12 @@ void pax_draw_rect(pax_buf_t *buf, pax_col_t color, float x, float y, float widt
             matrix_2d_transform_alt(mtx, (pax_vec2f){x + width, y + height}),
             matrix_2d_transform_alt(mtx, (pax_vec2f){x, y + height}),
         };
-#if CONFIG_PAX_COMPILE_ORIENTATION
+    #if CONFIG_PAX_COMPILE_ORIENTATION
         vertex[0] = pax_orient_det_vec2f(buf, vertex[0]);
         vertex[1] = pax_orient_det_vec2f(buf, vertex[1]);
         vertex[2] = pax_orient_det_vec2f(buf, vertex[2]);
         vertex[3] = pax_orient_det_vec2f(buf, vertex[3]);
-#endif
+    #endif
         pax_dispatch_unshaded_quad(
             buf,
             color,
@@ -74,6 +77,7 @@ void pax_draw_rect(pax_buf_t *buf, pax_col_t color, float x, float y, float widt
             }
         );
     }
+#endif // CONFIG_PAX_COMPILE_MATRIX
 }
 
 // Draw a rounded rectangle.
@@ -228,13 +232,10 @@ void pax_draw_round_rect4(
 
 // Draw a rectangle outline.
 void pax_outline_rect(pax_buf_t *buf, pax_col_t color, float x, float y, float width, float height) {
-    pax_push_2d(buf);
-    pax_apply_2d(buf, matrix_2d_translate(x, y));
-    pax_draw_line(buf, color, 0, 0, width, 0);
-    pax_draw_line(buf, color, 0, height, width, height);
-    pax_draw_line(buf, color, 0, 0, 0, height);
-    pax_draw_line(buf, color, width, 0, width, height);
-    pax_pop_2d(buf);
+    pax_draw_line(buf, color, x, y, x + width, y);
+    pax_draw_line(buf, color, x, y + height, x + width, y + height);
+    pax_draw_line(buf, color, x, y, x, y + height);
+    pax_draw_line(buf, color, x + width, y, x + width, y + height);
 }
 
 // Outline a rounded rectangle.
@@ -398,11 +399,13 @@ void pax_shade_rect(
 
     pax_quadf uvs = *(uvs_ptr ?: &dummy_quad_uvs);
 
+#if CONFIG_PAX_COMPILE_MATRIX
     if (matrix_2d_is_identity2(buf->stack_2d.value)) {
         // We don't need to use triangles here.
         matrix_2d_transform(buf->stack_2d.value, &x, &y);
         width  *= buf->stack_2d.value.a0;
         height *= buf->stack_2d.value.b1;
+#endif // CONFIG_PAX_COMPILE_MATRIX
 
 #if CONFIG_PAX_COMPILE_ORIENTATION
         // Perform rotation.
@@ -438,6 +441,7 @@ void pax_shade_rect(
             shader,
             uvs
         );
+#if CONFIG_PAX_COMPILE_MATRIX
     } else {
         // Draw as a quad.
         matrix_2d_t mtx       = buf->stack_2d.value;
@@ -448,12 +452,12 @@ void pax_shade_rect(
             matrix_2d_transform_alt(mtx, (pax_vec2f){x, y + height}),
         };
 
-#if CONFIG_PAX_COMPILE_ORIENTATION
+    #if CONFIG_PAX_COMPILE_ORIENTATION
         vertex[0] = pax_orient_det_vec2f(buf, vertex[0]);
         vertex[1] = pax_orient_det_vec2f(buf, vertex[1]);
         vertex[2] = pax_orient_det_vec2f(buf, vertex[2]);
         vertex[3] = pax_orient_det_vec2f(buf, vertex[3]);
-#endif
+    #endif
 
         pax_dispatch_shaded_quad(
             buf,
@@ -472,6 +476,7 @@ void pax_shade_rect(
             uvs
         );
     }
+#endif // CONFIG_PAX_COMPILE_MATRIX
 }
 
 // Draw a rectangle outline with a shader.
@@ -491,20 +496,15 @@ void pax_shade_outline_rect(
         uvs = &dummy_quad_uvs;
     }
 
-    pax_push_2d(buf);
-    pax_apply_2d(buf, matrix_2d_translate(x, y));
-
     tmp = (pax_linef){uvs->x0, uvs->y0, uvs->x1, uvs->y1};
-    pax_shade_line(buf, color, shader, &tmp, 0, 0, width, 0);
+    pax_shade_line(buf, color, shader, &tmp, x, y, x + width, y);
 
     tmp = (pax_linef){uvs->x1, uvs->y1, uvs->x2, uvs->y2};
-    pax_shade_line(buf, color, shader, &tmp, width, 0, width, height);
+    pax_shade_line(buf, color, shader, &tmp, x + width, y, x + width, y + height);
 
     tmp = (pax_linef){uvs->x2, uvs->y2, uvs->x3, uvs->y3};
-    pax_shade_line(buf, color, shader, &tmp, width, height, 0, height);
+    pax_shade_line(buf, color, shader, &tmp, x + width, y + height, x, y + height);
 
     tmp = (pax_linef){uvs->x3, uvs->y3, uvs->x0, uvs->y0};
-    pax_shade_line(buf, color, shader, &tmp, 0, height, 0, 0);
-
-    pax_pop_2d(buf);
+    pax_shade_line(buf, color, shader, &tmp, x, y + height, x, y);
 }

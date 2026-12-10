@@ -223,6 +223,7 @@ size_t pax_closest_in_palette(pax_col_t const *palette, size_t palette_size, pax
 
 /* ============ MATRIX =========== */
 
+#if CONFIG_PAX_COMPILE_MATRIX
 // Apply the given matrix to the stack.
 void pax_apply_2d(pax_buf_t *buf, matrix_2d_t a);
 // Push the current matrix up the stack.
@@ -232,6 +233,7 @@ void pax_pop_2d(pax_buf_t *buf);
 // Reset the matrix stack.
 // If full is true, the entire stack gets cleared instead of just the top.
 void pax_reset_2d(pax_buf_t *buf, bool full);
+#endif
 
 
 
