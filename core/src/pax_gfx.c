@@ -378,7 +378,7 @@ void pax_noclip(pax_buf_t *buf) {
 // Check whether the buffer is dirty.
 bool pax_is_dirty(pax_buf_t const *buf) {
     PAX_BUF_CHECK(buf, false);
-    return buf->dirty_x0 < buf->dirty_x1;
+    return buf->dirty_x0 <= buf->dirty_x1;
 }
 
 // Get a copy of the dirty rectangle.
