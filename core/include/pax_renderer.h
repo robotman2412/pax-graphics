@@ -67,9 +67,9 @@ void pax_dispatch_blit_raw(
     pax_vec2i         top_pos
 );
 // Blit a character of text in the bitmapped format.
-void pax_dispatch_blit_char(pax_buf_t *buf, pax_col_t color, pax_vec2i pos, int scale, pax_text_rsdata_t rsdata);
+void       pax_dispatch_blit_char(pax_buf_t *buf, pax_col_t color, pax_vec2i pos, int scale, pax_text_rsdata_t rsdata);
 // Draw a string of text in the bitmapped format.
-void pax_dispatch_text(
+pax_2vec2f pax_dispatch_text(
     pax_buf_t *buf,
 #if CONFIG_PAX_COMPILE_MATRIX
     matrix_2d_t matrix,

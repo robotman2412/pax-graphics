@@ -1,6 +1,7 @@
 
 // SPDX-License-Identifier: MIT
 
+#include "pax_gfx.h"
 #include "pax_matrix.h"
 #include "pax_orientation.h"
 #include "pax_types.h"
@@ -109,7 +110,6 @@ size_t pax_utf8_seekprev_l(char const *cstr, size_t len, size_t cursor) {
 
 /* ======= DRAWING: TEXT ======= */
 
-#if CONFIG_PAX_COMPILE_MATRIX
 static uint64_t text_promise_callback_cutout(pax_buf_t *buf, pax_col_t tint, void *args0) {
     (void)buf;
     (void)tint;
@@ -124,8 +124,29 @@ static uint64_t text_promise_callback_none(pax_buf_t *buf, pax_col_t tint, void 
     return 0;
 }
 
+static void mark_text_bounds(pax_buf_t *buf, float x0, float y0, float x1, float y1) {
+    int const left   = (int)floorf(x0);
+    int const top    = (int)floorf(y0);
+    int const right  = (int)ceilf(x1);
+    int const bottom = (int)ceilf(y1);
+    pax_mark_dirty2_clipped(buf, left, top, right - left, bottom - top);
+}
+
+static void draw_text_bitmap(pax_text_render_t *ctx, pax_vec2i pos, int scale, pax_text_rsdata_t rsdata) {
+    if (ctx->mark_dirty) {
+        pax_recti bounds = {pos.x, pos.y, rsdata.w * scale, rsdata.h * scale};
+#if CONFIG_PAX_COMPILE_ORIENTATION
+        bounds = pax_recti_abs(pax_orient_det_recti(ctx->buf, bounds));
+#endif
+        pax_mark_dirty2_clipped(ctx->buf, bounds.x, bounds.y, bounds.w, bounds.h);
+    }
+    if (ctx->do_render) {
+        ctx->renderfuncs->blit_char(ctx->buf, ctx->color, pos, scale, rsdata);
+    }
+}
+
 // Pixel-aligned optimisation of pax_shade_rect, used for text.
-static void pixel_aligned_render(
+static void axis_aligned_render(
     pax_text_render_t  *ctx,
     pax_shader_t const *shader,
     pax_quadf const    *uvs,
@@ -134,12 +155,7 @@ static void pixel_aligned_render(
     float               width,
     float               height
 ) {
-    // Offset and pixel-align co-ordinates.
-    x = floorf(0.5f + x + ctx->matrix.a2);
-    y = floorf(0.5f + y + ctx->matrix.b2);
-    pax_mark_dirty2(ctx->buf, x, y, width, height);
-
-    #if CONFIG_PAX_COMPILE_ORIENTATION
+#if CONFIG_PAX_COMPILE_ORIENTATION
     pax_rectf tmp = pax_orient_det_rectf(ctx->buf, (pax_rectf){x, y, width, height});
     x             = tmp.x;
     y             = tmp.y;
@@ -160,9 +176,20 @@ static void pixel_aligned_render(
         };
         uvs = &uvs_rotated;
     }
-    #endif
+#endif
 
-    // Single core option.
+    if (ctx->mark_dirty) {
+        mark_text_bounds(
+            ctx->buf,
+            fminf(x, x + width),
+            fminf(y, y + height),
+            fmaxf(x, x + width),
+            fmaxf(y, y + height)
+        );
+    }
+    if (!ctx->do_render) {
+        return;
+    }
     ctx->renderfuncs->shaded_rect(
         ctx->buf,
         ctx->color,
@@ -185,29 +212,36 @@ static void pixel_aligned_render(
         }
     );
 }
-#endif // CONFIG_PAX_COMPILE_MATRIX
 
 // Dispatch the correct draw call for a glyph.
 static void dispatch_glyph(
     pax_text_render_t *ctx, pax_vec2f pos, float scale, pax_font_range_t const *range, pax_text_rsdata_t rsdata
 ) {
-#if !CONFIG_PAX_COMPILE_MATRIX
-    (void)range;
-    pax_vec2i blit_pos = {floorf(pos.x + 0.5f), floorf(pos.y + 0.5f)};
-    ctx->renderfuncs->blit_char(ctx->buf, ctx->color, blit_pos, floorf(scale + 0.5f), rsdata);
-#else // CONFIG_PAX_COMPILE_MATRIX
-    float mat_scale = ctx->matrix.a0 * scale;
-    if (ctx->matrix.a0 > 0 && fabsf(ctx->matrix.a0 - ctx->matrix.b1) < 0.01f
-        && fabsf(mat_scale - (int)mat_scale) < 0.01f && matrix_2d_is_identity2(ctx->matrix)) {
+    if (!ctx->do_render && !ctx->mark_dirty) {
+        return;
+    }
+
+#if CONFIG_PAX_COMPILE_MATRIX
+    bool const axis_aligned = matrix_2d_is_identity2(ctx->matrix);
+    float      mat_scale    = ctx->matrix.a0 * scale;
+    if (ctx->matrix.a0 > 0 && fabsf(ctx->matrix.a0 - ctx->matrix.b1) < 0.001f
+        && fabsf(mat_scale - (int)mat_scale) < 0.001f && axis_aligned) {
         // This can be optimized to the special text blitting function.
         // Apply the matrix's scale and translation to the glyph position (no rotation/shear possible here).
         pax_vec2i blit_pos = {
-            (int)floorf(ctx->matrix.a0 * pos.x + ctx->matrix.a2 + 0.5f),
-            (int)floorf(ctx->matrix.a0 * pos.y + ctx->matrix.b2 + 0.5f),
+            (int)(ctx->matrix.a0 * pos.x + ctx->matrix.a2 + 0.5f),
+            (int)(ctx->matrix.a0 * pos.y + ctx->matrix.b2 + 0.5f),
         };
-        ctx->renderfuncs->blit_char(ctx->buf, ctx->color, blit_pos, floorf(mat_scale + 0.5f), rsdata);
+        draw_text_bitmap(ctx, blit_pos, (int)floorf(mat_scale + 0.5f), rsdata);
         return;
     }
+#else  // !CONFIG_PAX_COMPILE_MATRIX
+    if (fabsf(scale - (int)scale) < 0.001f) {
+        pax_vec2i blit_pos = {(int)(pos.x + 0.5f), (int)(pos.y + 0.5f)};
+        draw_text_bitmap(ctx, blit_pos, (int)floorf(scale + 0.5f), rsdata);
+        return;
+    }
+#endif // !CONFIG_PAX_COMPILE_MATRIX
 
     // Set up shader.
     pax_shader_t shader = {
@@ -244,10 +278,20 @@ static void dispatch_glyph(
         .y3 = rsdata.h,
     };
 
-    // Start drawing, boy!
-    if (matrix_2d_is_identity2(ctx->matrix)) {
-        // Pixel-aligned optimisation.
-        pixel_aligned_render(ctx, &shader, &uvs, pos.x, pos.y, scale * rsdata.w, scale * rsdata.h);
+#if !CONFIG_PAX_COMPILE_MATRIX
+    axis_aligned_render(ctx, &shader, &uvs, pos.x, pos.y, scale * rsdata.w, scale * rsdata.h);
+#else // CONFIG_PAX_COMPILE_MATRIX
+    if (axis_aligned) {
+        // Axis-aligned optimisation.
+        axis_aligned_render(
+            ctx,
+            &shader,
+            &uvs,
+            pos.x * ctx->matrix.a0 + ctx->matrix.a2,
+            pos.y * ctx->matrix.b1 + ctx->matrix.b2,
+            ctx->matrix.a0 * scale * rsdata.w,
+            ctx->matrix.b1 * scale * rsdata.h
+        );
     } else {
         // Generic shader draw required.
         pax_vec2f p0 = matrix_2d_transform_alt(ctx->matrix, (pax_vec2f){pos.x, pos.y});
@@ -260,9 +304,29 @@ static void dispatch_glyph(
         p2 = pax_orient_det_vec2f(ctx->buf, p2);
         p3 = pax_orient_det_vec2f(ctx->buf, p3);
     #endif
-        pax_quadf shape
-            = {.x0 = p0.x, .y0 = p0.y, .x1 = p1.x, .y1 = p1.y, .x2 = p2.x, .y2 = p2.y, .x3 = p3.x, .y3 = p3.y};
-        ctx->renderfuncs->shaded_quad(ctx->buf, ctx->color, shape, &shader, uvs);
+        pax_quadf shape = {
+            .x0 = p0.x,
+            .y0 = p0.y,
+            .x1 = p1.x,
+            .y1 = p1.y,
+            .x2 = p2.x,
+            .y2 = p2.y,
+            .x3 = p3.x,
+            .y3 = p3.y,
+        };
+        if (ctx->mark_dirty) {
+            // Use the rasterizer's glyph quad, including glyph bearings and orientation.
+            mark_text_bounds(
+                ctx->buf,
+                fminf(fminf(shape.x0, shape.x1), fminf(shape.x2, shape.x3)),
+                fminf(fminf(shape.y0, shape.y1), fminf(shape.y2, shape.y3)),
+                fmaxf(fmaxf(shape.x0, shape.x1), fmaxf(shape.x2, shape.x3)),
+                fmaxf(fmaxf(shape.y0, shape.y1), fmaxf(shape.y2, shape.y3))
+            );
+        }
+        if (ctx->do_render) {
+            ctx->renderfuncs->shaded_quad(ctx->buf, ctx->color, shape, &shader, uvs);
+        }
     }
 #endif // CONFIG_PAX_COMPILE_MATRIX
 }
@@ -271,7 +335,7 @@ static void dispatch_glyph(
 static pax_vec2f text_bitmap_mono(
     pax_text_render_t *ctx, bool do_render, pax_vec2f pos, float scale, pax_font_range_t const *range, uint32_t glyph
 ) {
-    if (do_render && glyph != 0x20) {
+    if (do_render && (ctx->do_render || ctx->mark_dirty) && glyph != 0x20) {
         // Set up glyph rendering information.
         pax_text_rsdata_t rsdata = {
             .bpp = range->bitmap_mono.bpp,
@@ -333,9 +397,13 @@ static pax_font_range_t const *text_get_range(pax_font_t const *font, uint32_t c
 }
 
 // Internal method for rendering text and calculating text size.
+// Renders if `ctx.do_render && do_render`.
+// Updates dirty window if `ctx.mark_dirty && do_render`.
 static pax_vec2f text_line_generic_impl(
     pax_text_render_t *ctx, bool do_render, pax_vec2f pos, char const *text, size_t len, ptrdiff_t cursorpos
 ) {
+    pax_vec2f const orig_pos = pos;
+
     // Apply matrix transformation for size.
     float const scale    = ctx->font_size / ctx->font->default_size;
     float       x        = 0;
@@ -355,7 +423,13 @@ static pax_vec2f text_line_generic_impl(
                 p1 = matrix_2d_transform_alt(ctx->matrix, (pax_vec2f){pos.x, pos.y + scale * ctx->font->default_size});
 #endif
                 pax_linef shape = {p0.x, p0.y, p1.x, p1.y};
-                ctx->renderfuncs->unshaded_line(ctx->buf, ctx->color, shape);
+                if (ctx->mark_dirty) {
+                    pax_mark_dirty1_clamped(ctx->buf, (int)(p0.x + 0.5f), (int)(p0.y + 0.5f));
+                    pax_mark_dirty1_clamped(ctx->buf, (int)(p1.x + 0.5f), (int)(p1.y + 0.5f));
+                }
+                if (ctx->do_render) {
+                    ctx->renderfuncs->unshaded_line(ctx->buf, ctx->color, shape);
+                }
             }
             cursor_x = x;
         }
@@ -401,7 +475,13 @@ static pax_vec2f text_line_generic_impl(
             p1 = matrix_2d_transform_alt(ctx->matrix, p1);
 #endif
             pax_linef shape = {p0.x, p0.y, p1.x, p1.y};
-            ctx->renderfuncs->unshaded_line(ctx->buf, ctx->color, shape);
+            if (ctx->mark_dirty) {
+                pax_mark_dirty1_clamped(ctx->buf, (int)(p0.x + 0.5f), (int)(p0.y + 0.5f));
+                pax_mark_dirty1_clamped(ctx->buf, (int)(p1.x + 0.5f), (int)(p1.y + 0.5f));
+            }
+            if (ctx->do_render) {
+                ctx->renderfuncs->unshaded_line(ctx->buf, ctx->color, shape);
+            }
         }
         cursor_x = x;
     }
@@ -409,10 +489,37 @@ static pax_vec2f text_line_generic_impl(
     if (x > max_x) {
         max_x = x;
     }
-    return (pax_vec2f){
+
+    pax_vec2f dims = {
         scale * max_x,
         scale * cursor_x,
     };
+
+    if (do_render && ctx->mark_dirty) {
+#if CONFIG_PAX_COMPILE_MATRIX
+        if (matrix_2d_is_identity2(ctx->matrix)) {
+#endif // CONFIG_PAX_COMPILE_MATRIX
+            pax_vec2f p0 = orig_pos;
+            pax_vec2f p1 = {orig_pos.x + dims.x, orig_pos.y + ctx->font_size};
+#if CONFIG_PAX_COMPILE_MATRIX
+            p0 = matrix_2d_transform_alt(ctx->matrix, p0);
+            p1 = matrix_2d_transform_alt(ctx->matrix, p1);
+#endif // CONFIG_PAX_COMPILE_MATRIX
+#if CONFIG_PAX_COMPILE_ORIENTATION
+            p0 = pax_orient_det_vec2f(ctx->buf, p0);
+            p1 = pax_orient_det_vec2f(ctx->buf, p1);
+#endif // CONFIG_PAX_COMPILE_ORIENTATION
+            if (p0.x > p1.x)
+                PAX_SWAP(float, p0.x, p1.x);
+            if (p0.y > p1.y)
+                PAX_SWAP(float, p0.y, p1.y);
+            pax_mark_dirty2_clipped(ctx->buf, (int)p0.x, (int)p0.y, (int)ceilf(p1.x - p0.x), (int)ceilf(p1.y - p0.y));
+#if CONFIG_PAX_COMPILE_MATRIX
+        }
+#endif // CONFIG_PAX_COMPILE_MATRIX
+    }
+
+    return dims;
 }
 
 // Count the number of newlines in a string.
@@ -458,16 +565,16 @@ static inline pax_vec2f text_line_generic(
     pax_text_render_t *ctx, pax_vec2f pos, char const *text, size_t len, pax_align_t halign, ptrdiff_t cursorpos
 ) {
     if (halign == PAX_ALIGN_BEGIN) {
-        return text_line_generic_impl(ctx, ctx->do_render, pos, text, len, cursorpos);
+        return text_line_generic_impl(ctx, true, pos, text, len, cursorpos);
     } else if (halign == PAX_ALIGN_CENTER) {
         pax_vec2f size = text_line_generic_impl(ctx, false, pos, text, len, cursorpos);
-        if (ctx->do_render) {
+        if (ctx->do_render || ctx->mark_dirty) {
             text_line_generic_impl(ctx, true, (pax_vec2f){pos.x - size.x * 0.5f, pos.y}, text, len, cursorpos);
         }
         return (pax_vec2f){size.x, size.y - size.x * 0.5f};
     } else if (halign == PAX_ALIGN_END) {
         pax_vec2f size = text_line_generic_impl(ctx, false, pos, text, len, cursorpos);
-        if (ctx->do_render) {
+        if (ctx->do_render || ctx->mark_dirty) {
             text_line_generic_impl(ctx, true, (pax_vec2f){pos.x - size.x, pos.y}, text, len, cursorpos);
         }
         return (pax_vec2f){size.x, size.y - size.x};
@@ -530,7 +637,7 @@ pax_2vec2f pax_draw_text_adv(
     if (!text) {
         return (pax_2vec2f){0, 0, NAN, NAN};
     }
-    pax_dispatch_text(
+    return pax_dispatch_text(
         buf,
 #if CONFIG_PAX_COMPILE_MATRIX
         buf->stack_2d.value,
@@ -545,12 +652,6 @@ pax_2vec2f pax_draw_text_adv(
         valign,
         cursorpos
     );
-    pax_text_render_t ctx = {
-        .do_render = false,
-        .font      = font,
-        .font_size = font_size,
-    };
-    return pax_internal_text_generic(&ctx, (pax_vec2f){0, 0}, text, len, cursorpos, halign, valign);
 }
 
 // Measure the size of a string with given font, size, alignment and optional cursor index.

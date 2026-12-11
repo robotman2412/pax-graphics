@@ -32,8 +32,7 @@
     #ifdef PDHG_STATIC
 static
     #endif
-    void
-    PDHG_NAME(
+    void PDHG_NAME(
     #ifdef PDHG_MCR
         bool odd_scanline,
     #endif
@@ -188,7 +187,7 @@ static
             return;
         }
     #endif
-        int index = (int)y0 * buf->width;
+        int index = (int)(y0 + 0.5f) * buf->width;
         if (dx < 0) {
             PAX_SWAP(float, x0, x1)
     #ifdef PDHG_NORMAL_UV
@@ -196,19 +195,21 @@ static
             PAX_SWAP(float, v0, v1)
     #endif
         }
-        nIter = (int)x1 - (int)x0 + 1;
+        int left  = (int)(x0 + 0.5f);
+        int right = (int)(x1 + 0.5f);
+        nIter     = right - left + 1;
     #ifdef PDHG_NORMAL_UV
         float u = u0, v = v0;
         float du = (u1 - u0) / nIter;
         float dv = (v1 - v0) / nIter;
     #endif
-        for (int i = x0; i <= x1; i++) {
+        for (int i = left; i <= right; i++) {
     #ifdef PDHG_NORMAL_UV
             pax_col_t result = (shader_ctx.callback)(
                 color,
                 shader_ctx.do_getter ? buf2col(buf, buf->getter(buf, index + i)) : 0,
                 i,
-                y0,
+                y0 + 0.5f,
                 u,
                 v,
                 shader_ctx.callback_args
@@ -222,14 +223,16 @@ static
         }
     } else if (x0 == x1) {
         // Vertical line.
-        int index = x0 + (int)y0 * buf->width;
-        nIter     = (int)y1 - (int)y0 + 1;
+        int top    = (int)(y0 + 0.5f);
+        int bottom = (int)(y1 + 0.5f);
+        int index  = (int)(x0 + 0.5f) + top * buf->width;
+        nIter      = bottom - top + 1;
     #ifdef PDHG_NORMAL_UV
         float u = u0, v = v0;
         float du = (u1 - u0) / nIter;
         float dv = (v1 - v0) / nIter;
     #endif
-        int i = y0;
+        int i = top;
     #ifdef PDHG_MCR
         if ((i & 1) != odd_scanline) {
         #ifdef PDHG_NORMAL_UV
@@ -240,12 +243,12 @@ static
             index += buf->width;
         }
     #endif
-        for (; i <= y1; i += PDHG_INCREMENT, index += buf->width * PDHG_INCREMENT) {
+        for (; i <= bottom; i += PDHG_INCREMENT, index += buf->width * PDHG_INCREMENT) {
     #ifdef PDHG_NORMAL_UV
             pax_col_t result = (shader_ctx.callback)(
                 color,
                 shader_ctx.do_getter ? buf2col(buf, buf->getter(buf, index)) : 0,
-                x0,
+                x0 + 0.5f,
                 i,
                 u,
                 v,

@@ -408,9 +408,10 @@ struct pax_shader_ctx {
 // WARNING: Subject to change at any time for any reason, do not use this type yourself.
 struct pax_text_render {
     /* ---- Generic context ---- */
-    // Whether or not to render text.
     // If false, only calculates size.
     bool              do_render;
+    // Enable dirty-marking.
+    bool              mark_dirty;
     // The font to use.
     pax_font_t const *font;
     // The font size to use.

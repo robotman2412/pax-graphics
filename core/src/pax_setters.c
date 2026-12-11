@@ -323,16 +323,22 @@ void pax_range_setter_1bpp(pax_buf_t *buf, pax_col_t color, int index, int count
         return;
     }
     color &= 0x1;
-    int i  = index;
-    while (i & 7) {
-        pax_index_setter_1bpp(buf, color, i);
-        i++;
+    while (index & 7) {
+        pax_index_setter_1bpp(buf, color, index);
+        index++;
+        count--;
+        if (count == 0) {
+            return;
+        }
     }
-    memset(buf->buf_8bpp + i / 8, (int)color * 0xff, (size_t)(index + count - i) / 8);
-    i += (index + count - i) / 8 * 8;
-    while (i < index + count) {
-        pax_index_setter_1bpp(buf, color, i);
-        i++;
+    int bytes = count / 8;
+    memset(buf->buf_8bpp + (index / 8), -(int)color, bytes);
+    index += bytes * 8;
+    count -= bytes * 8;
+    while (count > 0) {
+        pax_index_setter_1bpp(buf, color, index);
+        index++;
+        count--;
     }
 }
 

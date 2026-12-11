@@ -5,6 +5,7 @@
 #define PAX_GFX_H
 
 #include "pax_fonts.h"
+#include "pax_matrix.h"
 #include "pax_orientation.h"
 #include "pax_shaders.h"
 #include "pax_shapes.h"
@@ -168,11 +169,28 @@ pax_recti pax_get_dirty(pax_buf_t const *buf);
 // Mark the entire buffer as clean.
 void      pax_mark_clean(pax_buf_t *buf);
 // Mark the entire buffer as dirty.
+// **Does not apply buffer orientation.**
 void      pax_mark_dirty0(pax_buf_t *buf);
 // Mark a single point as dirty.
+// **Does not apply buffer orientation.**
 void      pax_mark_dirty1(pax_buf_t *buf, int x, int y);
 // Mark a rectangle as dirty.
+// **Does not apply buffer orientation.**
 void      pax_mark_dirty2(pax_buf_t *buf, int x, int y, int width, int height);
+// Mark the entire buffer as dirty within the clip rectangle.
+// **Does not apply buffer orientation.**
+void      pax_mark_dirty0_clipped(pax_buf_t *buf);
+// Mark a single point as dirty within the clip rectangle.
+// Clipping assumes point draw (does not mark dirty if outside clip rect).
+// **Does not apply buffer orientation.**
+void      pax_mark_dirty1_clipped(pax_buf_t *buf, int x, int y);
+// Mark a single point as dirty within the clip rectangle.
+// Clipping assumes shape draw (mark dirty on the closes in-bounds point).
+// **Does not apply buffer orientation.**
+void      pax_mark_dirty1_clamped(pax_buf_t *buf, int x, int y);
+// Mark a rectangle as dirty within the clip rectangle.
+// **Does not apply buffer orientation.**
+void      pax_mark_dirty2_clipped(pax_buf_t *buf, int x, int y, int width, int height);
 
 
 

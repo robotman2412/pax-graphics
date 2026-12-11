@@ -1,7 +1,11 @@
 
 // SPDX-License-Identifier: MIT
 
+#include "pax_gfx.h"
+
 #include "pax_internal.h"
+#include "pax_matrix.h"
+#include "pax_orientation.h"
 
 #include <malloc.h>
 #include <string.h>
@@ -120,7 +124,6 @@ bool pax_buf_init(pax_buf_t *buf, void *mem, int width, int height, pax_buf_type
         mem                 = aligned_alloc(64, aligned_size);
         if (!mem) {
             pax_set_err(PAX_ERR_NOMEM);
-            free(buf);
             return false;
         }
         memset(mem, 0, aligned_size);
@@ -147,6 +150,7 @@ bool pax_buf_init(pax_buf_t *buf, void *mem, int width, int height, pax_buf_type
     pax_get_setters(buf, &buf->getter, &buf->setter, &buf->range_setter, &buf->range_merger);
     // The clip rectangle is disabled by default.
     pax_noclip(buf);
+    pax_mark_clean(buf);
     pax_set_ok();
     return true;
 }
@@ -322,45 +326,44 @@ pax_orientation_t pax_buf_get_orientation(pax_buf_t const *buf) {
 // Clip the buffer to the desired rectangle.
 void pax_clip(pax_buf_t *buf, int x, int y, int width, int height) {
     PAX_BUF_CHECK(buf);
-    if (width == 0 || height == 0) {
+    // TODO: Currently, async renderer safety demands clip rectangle not be changed while rendering.
+    // TODO: Find an acceptable way to replace it? Perhaps a dedicated renderer call for notifying of clip rect update?
+    pax_join();
+
+    if (width <= 0 || height <= 0) {
         buf->clip.w = 0;
         buf->clip.h = 0;
         return;
     }
+
     // Apply orientation.
-    pax_vec2i p0 = pax_orient_det_vec2i(buf, (pax_vec2i){x, y});
-    pax_vec2i p1 = pax_orient_det_vec2i(buf, (pax_vec2i){x + width - 1, y + height - 1});
-    // Sort the points.
-    if (p0.x > p1.x) {
-        int t = p0.x;
-        p0.x  = p1.x;
-        p1.x  = t;
+    pax_recti rect = {x, y, width, height};
+#if CONFIG_PAX_COMPILE_ORIENTATION
+    rect = pax_recti_abs(pax_orient_det_recti(buf, rect));
+#endif
+
+    if (rect.x < 0) {
+        rect.w += rect.x;
+        rect.x  = 0;
     }
-    if (p0.y > p1.y) {
-        int t = p0.y;
-        p0.y  = p1.y;
-        p1.y  = t;
+    if (rect.x + rect.w > buf->width) {
+        rect.w = buf->width - rect.x;
     }
-    // Clip points to be within buffer.
-    if (p0.x < 0) {
-        p0.x = 0;
+    if (rect.y < 0) {
+        rect.h += rect.y;
+        rect.y  = 0;
     }
-    if (p0.y < 0) {
-        p0.y = 0;
+    if (rect.y + rect.h > buf->height) {
+        rect.h = buf->height - rect.y;
     }
-    if (p1.x >= buf->width) {
-        p1.x = buf->width - 1;
+    if (rect.w <= 0 || rect.h <= 0) {
+        buf->clip.w = 0;
+        buf->clip.h = 0;
+        return;
     }
-    if (p1.y >= buf->height) {
-        p1.y = buf->height - 1;
-    }
+
     // Apply the clip.
-    buf->clip = (pax_recti){
-        p0.x,
-        p0.y,
-        p1.x - p0.x + 1,
-        p1.y - p0.y + 1,
-    };
+    buf->clip = rect;
 }
 
 // Get the current clip rectangle.
@@ -372,6 +375,9 @@ pax_recti pax_get_clip(pax_buf_t const *buf) {
 // Clip the buffer to it's full size.
 void pax_noclip(pax_buf_t *buf) {
     PAX_BUF_CHECK(buf);
+    // TODO: Currently, async renderer safety demands clip rectangle not be changed while rendering.
+    // TODO: Find an acceptable way to replace it? Perhaps a dedicated renderer call for notifying of clip rect update?
+    pax_join();
     buf->clip = (pax_recti){.x = 0, .y = 0, .w = buf->width, .h = buf->height};
 }
 
@@ -384,6 +390,9 @@ bool pax_is_dirty(pax_buf_t const *buf) {
 // Get a copy of the dirty rectangle.
 pax_recti pax_get_dirty(pax_buf_t const *buf) {
     PAX_BUF_CHECK(buf, (pax_recti){0, 0, 0, 0});
+    if (!pax_is_dirty(buf)) {
+        return (pax_recti){0, 0, 0, 0};
+    }
     return (pax_recti){
         buf->dirty_x0,
         buf->dirty_y0,
@@ -394,7 +403,6 @@ pax_recti pax_get_dirty(pax_buf_t const *buf) {
 
 // Mark the entire buffer as clean.
 void pax_mark_clean(pax_buf_t *buf) {
-    PAX_BUF_CHECK(buf);
     buf->dirty_x0 = buf->width;
     buf->dirty_y0 = buf->height;
     buf->dirty_x1 = -1;
@@ -402,8 +410,8 @@ void pax_mark_clean(pax_buf_t *buf) {
 }
 
 // Mark the entire buffer as dirty.
+// **Does not apply buffer orientation nor clipping.**
 void pax_mark_dirty0(pax_buf_t *buf) {
-    PAX_BUF_CHECK(buf);
     buf->dirty_x0 = 0;
     buf->dirty_y0 = 0;
     buf->dirty_x1 = buf->width - 1;
@@ -411,9 +419,8 @@ void pax_mark_dirty0(pax_buf_t *buf) {
 }
 
 // Mark a single point as dirty.
+// **Does not apply buffer orientation nor clipping.**
 void pax_mark_dirty1(pax_buf_t *buf, int x, int y) {
-    PAX_BUF_CHECK(buf);
-
     if (x < 0)
         x = 0;
     if (y < 0)
@@ -434,8 +441,13 @@ void pax_mark_dirty1(pax_buf_t *buf, int x, int y) {
 }
 
 // Mark a rectangle as dirty.
+// **Does not apply buffer orientation nor clipping.**
 void pax_mark_dirty2(pax_buf_t *buf, int x, int y, int width, int height) {
     PAX_BUF_CHECK(buf);
+
+    if (width <= 0 || height <= 0) {
+        return;
+    }
 
     if (x < buf->dirty_x0)
         buf->dirty_x0 = x;
@@ -450,12 +462,84 @@ void pax_mark_dirty2(pax_buf_t *buf, int x, int y, int width, int height) {
         buf->dirty_x0 = 0;
     if (buf->dirty_y0 < 0)
         buf->dirty_y0 = 0;
-    if (buf->dirty_x0 >= buf->width)
-        buf->dirty_x0 = buf->width - 1;
-    if (buf->dirty_y0 >= buf->height)
-        buf->dirty_y0 = buf->height - 1;
+    if (buf->dirty_x1 >= buf->width)
+        buf->dirty_x1 = buf->width - 1;
+    if (buf->dirty_y1 >= buf->height)
+        buf->dirty_y1 = buf->height - 1;
 }
 
+// Mark the entire buffer as dirty within the clip rectangle.
+// **Does not apply buffer orientation.**
+void pax_mark_dirty0_clipped(pax_buf_t *buf) {
+    pax_mark_dirty2(buf, buf->clip.x, buf->clip.y, buf->clip.w, buf->clip.h);
+}
+
+// Mark a single point as dirty within the clip rectangle.
+// **Does not apply buffer orientation.**
+void pax_mark_dirty1_clipped(pax_buf_t *buf, int x, int y) {
+    if (x < buf->clip.x || x >= buf->clip.x + buf->clip.w)
+        return;
+    if (y < buf->clip.y || y >= buf->clip.y + buf->clip.h)
+        return;
+
+    if (x < buf->dirty_x0)
+        buf->dirty_x0 = x;
+    if (x > buf->dirty_x1)
+        buf->dirty_x1 = x;
+    if (y < buf->dirty_y0)
+        buf->dirty_y0 = y;
+    if (y > buf->dirty_y1)
+        buf->dirty_y1 = y;
+}
+
+// Mark a single point as dirty within the clip rectangle.
+// Clipping assumes shape draw (mark dirty on the closes in-bounds point).
+// **Does not apply buffer orientation.**
+void pax_mark_dirty1_clamped(pax_buf_t *buf, int x, int y) {
+    if (buf->clip.w == 0 || buf->clip.h == 0)
+        return;
+
+    if (x < buf->clip.x) {
+        x = buf->clip.x;
+    } else if (x >= buf->clip.x + buf->clip.w) {
+        x = buf->clip.x + buf->clip.w - 1;
+    }
+    if (y < buf->clip.y) {
+        y = buf->clip.y;
+    } else if (y >= buf->clip.y + buf->clip.h) {
+        y = buf->clip.y + buf->clip.h - 1;
+    }
+
+    if (x < buf->dirty_x0)
+        buf->dirty_x0 = x;
+    if (x > buf->dirty_x1)
+        buf->dirty_x1 = x;
+    if (y < buf->dirty_y0)
+        buf->dirty_y0 = y;
+    if (y > buf->dirty_y1)
+        buf->dirty_y1 = y;
+}
+
+// Mark a rectangle as dirty within the clip rectangle.
+// **Does not apply buffer orientation.**
+void pax_mark_dirty2_clipped(pax_buf_t *buf, int x, int y, int width, int height) {
+    if (buf->clip.w == 0 || buf->clip.h == 0)
+        return;
+
+    pax_recti intersect = pax_recti_intersect((pax_recti){x, y, width, height}, buf->clip);
+
+    if (intersect.w <= 0 || intersect.h <= 0)
+        return;
+
+    if (intersect.x < buf->dirty_x0)
+        buf->dirty_x0 = intersect.x;
+    if (intersect.x + intersect.w - 1 > buf->dirty_x1)
+        buf->dirty_x1 = intersect.x + intersect.w - 1;
+    if (intersect.y < buf->dirty_y0)
+        buf->dirty_y0 = intersect.y;
+    if (intersect.y + intersect.h - 1 > buf->dirty_y1)
+        buf->dirty_y1 = intersect.y + intersect.h - 1;
+}
 
 
 /* ============ COLORS =========== */
