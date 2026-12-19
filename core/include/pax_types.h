@@ -554,50 +554,9 @@ struct pax_task {
             pax_linef shape, uvs;
         } linef;
     };
-    /*
-    union {
-        // Data for character blit.
-        pax_text_rsdata_t rsdata;
-        // Top framebuffer data for blit.
-        struct {
-            // Top framebuffer or raw pixel data.
-            void const       *top;
-            // Top framebuffer offset.
-            pax_vec2i         top_pos;
-            // Top framebuffer size in case of raw pixel data.
-            pax_vec2i         top_dims;
-            // Orientation of top framebuffer relative to bottom framebuffer.
-            pax_orientation_t top_orientation;
-        } blit;
-        // UVs to use for rects and quads.
-        pax_quadf quad_uvs;
-        // UVs to use for triangles.
-        pax_trif  tri_uvs;
-        // UVs to use for lines.
-        pax_linef line_uvs;
-    };
-    union {
-        // Shape parameters for character blit.
-        struct {
-            pax_vec2i pos;
-            int       scale;
-        } blit_char;
-        // Shape parameters for quads.
-        pax_quadf quad_shape;
-        // Base rectangle for blit.
-        pax_recti blit_base_pos;
-        // Shape parameters for rects.
-        pax_rectf rect_shape;
-        // Shape parameters for triangles.
-        pax_trif  tri_shape;
-        // Shape parameters for lines.
-        pax_linef line_shape;
-    };
-    */
 };
 
-// The main data structure in PAX.
-// Stores pixel data and matrix information among other things.
+// PAX Graphics texture/framebuffer that can be rendered into.
 struct pax_buf {
     // Buffer type, color modes, etc.
     pax_buf_type_t type;
@@ -628,7 +587,7 @@ struct pax_buf {
 
     // Width in pixels.
     int width;
-    // Height    in pixels.
+    // Height in pixels.
     int height;
 
     // Dirty x (top left).
