@@ -406,6 +406,9 @@ pgui_palette_t const     *pgui_effective_palette(pgui_elem_t *elem, pgui_theme_t
 
 // Create an element from a custom type.
 pgui_elem_t *pgui_new_custom(pgui_type_t *custom_type);
+// Get the custom data of an element of a custom type (the `extra_size` bytes of `pgui_type_create`, zeroed).
+// Returns NULL if the element's type has no custom data.
+void        *pgui_get_custom_data(pgui_elem_t *elem);
 // Create a new button.
 pgui_elem_t *pgui_new_button(char const *text, pgui_callback_t cb);
 // Create a new label.

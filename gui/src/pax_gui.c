@@ -254,8 +254,9 @@ void pgui_calc_layout(pax_vec2i gfx_size, pgui_elem_t *elem, pgui_theme_t const 
         theme = pgui_get_default_theme();
     }
     elem->flags |= PGUI_FLAG_TOPLEVEL;
-    pgui_calc1_int(gfx_size, (pax_vec2i){0, 0}, elem, theme, 0);
-    pgui_calc2_int(gfx_size, (pax_vec2i){0, 0}, elem, theme, 0);
+    // Same position as pgui_draw() and pgui_event() use for the top-level element.
+    pgui_calc1_int(gfx_size, elem->pos, elem, theme, 0);
+    pgui_calc2_int(gfx_size, elem->pos, elem, theme, 0);
 }
 
 
@@ -407,27 +408,50 @@ pgui_resp_t pgui_event(pax_vec2i gfx_size, pgui_elem_t *elem, pgui_theme_t const
 
 /* ==== Element management functions ==== */
 
+// Size of the struct an element type is based on.
+static size_t pgui_base_struct_size(pgui_struct_id_t base_struct) {
+    switch (base_struct) {
+        default: return 0;
+        case PGUI_STRUCT_BASE: return sizeof(pgui_elem_t);
+        case PGUI_STRUCT_GRID: return sizeof(pgui_grid_t);
+        case PGUI_STRUCT_DROPDOWN: return sizeof(pgui_dropdown_t);
+        case PGUI_STRUCT_TEXT: return sizeof(pgui_text_t);
+        case PGUI_STRUCT_IMAGE: return sizeof(pgui_image_t);
+    }
+}
+
+// Offset of the custom data after the base struct, aligned for any type.
+static size_t pgui_custom_data_offset(pgui_type_t const *type) {
+    size_t align = _Alignof(max_align_t);
+    return (pgui_base_struct_size(type->base_struct) + align - 1) / align * align;
+}
+
 // Create an element from a custom type.
 pgui_elem_t *pgui_new_custom(pgui_type_t *custom_type) {
-    pgui_elem_t *elem;
-    switch (custom_type->base_struct) {
-        default: return NULL;
-        case PGUI_STRUCT_BASE: elem = calloc(1, sizeof(pgui_elem_t)); break;
-        case PGUI_STRUCT_GRID:
-            elem = calloc(1, sizeof(pgui_grid_t));
-            if (!pgui_grid_custominit((pgui_grid_t *)elem)) {
-                free(elem);
-                return NULL;
-            }
-            break;
-        case PGUI_STRUCT_DROPDOWN: elem = calloc(1, sizeof(pgui_dropdown_t)); break;
-        case PGUI_STRUCT_TEXT: elem = calloc(1, sizeof(pgui_text_t)); break;
-        case PGUI_STRUCT_IMAGE: elem = calloc(1, sizeof(pgui_image_t)); break;
+    size_t base_size = pgui_base_struct_size(custom_type->base_struct);
+    if (!base_size) {
+        return NULL;
     }
-    if (elem) {
-        elem->selected = -1;
+    pgui_elem_t *elem = calloc(1, pgui_custom_data_offset(custom_type) + custom_type->custom_struct_size);
+    if (!elem) {
+        return NULL;
     }
+    if (custom_type->base_struct == PGUI_STRUCT_GRID && !pgui_grid_custominit((pgui_grid_t *)elem)) {
+        free(elem);
+        return NULL;
+    }
+    elem->type     = custom_type;
+    elem->selected = -1;
     return elem;
+}
+
+// Get the custom data of an element of a custom type (`extra_size` bytes, zero-initialized).
+// Returns NULL if the element's type has no custom data.
+void *pgui_get_custom_data(pgui_elem_t *elem) {
+    if (!elem || !elem->type->custom_struct_size) {
+        return NULL;
+    }
+    return (char *)elem + pgui_custom_data_offset(elem->type);
 }
 
 // Delete an element.
