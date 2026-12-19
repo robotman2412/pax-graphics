@@ -23,6 +23,112 @@ pgui_elem_t *pgui_new_textbox(pgui_callback_t cb) {
     return (pgui_elem_t *)elem;
 }
 
+static bool is_textbox(pgui_elem_t *elem) {
+    return elem && elem->type->id == PGUI_TYPE_ID_TEXTBOX;
+}
+
+// Remember the current text as the text to revert to.
+static void textbox_snapshot(pgui_text_t *text) {
+    free(text->revert_text);
+    text->revert_text = strdup(text->text ? text->text : "");
+}
+
+// Start editing (cursor at the end; the current text becomes the text to revert to).
+void pgui_textbox_begin(pgui_elem_t *elem) {
+    if (!is_textbox(elem)) {
+        return;
+    }
+    pgui_text_t *text  = (pgui_text_t *)elem;
+    elem->flags       |= PGUI_FLAG_ACTIVE | PGUI_FLAG_DIRTY;
+    text->cursor       = text->text_len;
+    textbox_snapshot(text);
+}
+
+// Stop editing, without running the callback.
+void pgui_textbox_end(pgui_elem_t *elem) {
+    if (!is_textbox(elem)) {
+        return;
+    }
+    elem->flags &= ~PGUI_FLAG_ACTIVE;
+    elem->flags |= PGUI_FLAG_DIRTY;
+}
+
+// Whether the text differs from the text to revert to.
+bool pgui_textbox_is_modified(pgui_elem_t *elem) {
+    if (!is_textbox(elem)) {
+        return false;
+    }
+    pgui_text_t *text = (pgui_text_t *)elem;
+    if (!text->revert_text) {
+        return false;
+    }
+    return strcmp(text->revert_text, text->text ? text->text : "") != 0;
+}
+
+// Restore the text from when editing started or was last committed.
+bool pgui_textbox_revert(pgui_elem_t *elem) {
+    if (!pgui_textbox_is_modified(elem)) {
+        return false;
+    }
+    pgui_text_t *text = (pgui_text_t *)elem;
+    char        *copy = strdup(text->revert_text);
+    if (!copy) {
+        return false;
+    }
+    pgui_set_text(elem, copy);
+    free(copy);
+    text->cursor = text->text_len;
+    return true;
+}
+
+// Cursor position.
+size_t pgui_textbox_get_cursor(pgui_elem_t *elem) {
+    if (!is_textbox(elem)) {
+        return 0;
+    }
+    return ((pgui_text_t *)elem)->cursor;
+}
+
+// Maximum text length in bytes (0: no limit).
+void pgui_textbox_set_max_len(pgui_elem_t *elem, size_t max_len) {
+    if (is_textbox(elem)) {
+        ((pgui_text_t *)elem)->max_len = max_len;
+    }
+}
+
+size_t pgui_textbox_get_max_len(pgui_elem_t *elem) {
+    return is_textbox(elem) ? ((pgui_text_t *)elem)->max_len : 0;
+}
+
+// Characters that may be typed (NULL: all printable characters).
+void pgui_textbox_set_filter(pgui_elem_t *elem, bool (*filter)(char c)) {
+    if (is_textbox(elem)) {
+        ((pgui_text_t *)elem)->filter = filter;
+    }
+}
+
+// Run the callback and make the current text the text to revert to.
+static void textbox_commit(pgui_elem_t *elem) {
+    if (elem->callback) {
+        elem->callback(elem);
+    }
+    textbox_snapshot((pgui_text_t *)elem);
+}
+
+// Commit the textbox being edited in the selected path under root.
+bool pgui_commit(pgui_elem_t *root) {
+    pgui_elem_t *elem = root;
+    while (elem && elem->selected >= 0 && (size_t)elem->selected < elem->children_len
+           && elem->children[elem->selected]) {
+        elem = elem->children[elem->selected];
+    }
+    if (!is_textbox(elem) || !(elem->flags & PGUI_FLAG_ACTIVE)) {
+        return false;
+    }
+    textbox_commit(elem);
+    return true;
+}
+
 // Calculate the layout of editable text-based elements.
 void pgui_calc2_textbox(
     pax_vec2i gfx_size, pax_vec2i pos, pgui_elem_t *elem, pgui_theme_t const *theme, uint32_t flags
@@ -150,7 +256,37 @@ pgui_resp_t pgui_event_textbox(
     pgui_text_t *text = (pgui_text_t *)elem;
     if (flags & PGUI_FLAG_INACTIVE) {
         // Stop editing if inactive.
-        elem->flags &= PGUI_FLAG_ACTIVE;
+        elem->flags &= ~PGUI_FLAG_ACTIVE;
+        flags       &= ~PGUI_FLAG_ACTIVE;
+    }
+    bool edit_on_select = flags & PGUI_FLAG_EDIT_ON_SELECT;
+    if (edit_on_select && !(flags & PGUI_FLAG_INACTIVE)) {
+        if (!(elem->flags & PGUI_FLAG_ACTIVE)) {
+            pgui_textbox_begin(elem);
+        }
+        flags |= PGUI_FLAG_ACTIVE;
+
+        // Selection keys belong to the parent.
+        if (event.input == PGUI_INPUT_UP || event.input == PGUI_INPUT_DOWN || event.input == PGUI_INPUT_NEXT
+            || event.input == PGUI_INPUT_PREV) {
+            return PGUI_RESP_IGNORED;
+        }
+        // ACCEPT commits and keeps editing.
+        if (event.input == PGUI_INPUT_ACCEPT) {
+            if (event.type == PGUI_EVENT_TYPE_PRESS) {
+                textbox_commit(elem);
+                elem->flags |= PGUI_FLAG_DIRTY;
+            }
+            return PGUI_RESP_CAPTURED;
+        }
+        // BACK reverts unsaved changes; without any it's left to the parent.
+        if (event.input == PGUI_INPUT_BACK) {
+            if (event.type == PGUI_EVENT_TYPE_PRESS && pgui_textbox_revert(elem)) {
+                pgui_calc2_textbox(gfx_size, pos, elem, theme, flags);
+                return PGUI_RESP_CAPTURED;
+            }
+            return PGUI_RESP_IGNORED;
+        }
     }
     if (flags & PGUI_FLAG_ACTIVE) {
         // Currently in typing mode.
@@ -203,6 +339,9 @@ pgui_resp_t pgui_event_textbox(
             // Typable character.
             if (event.type == PGUI_EVENT_TYPE_RELEASE) {
                 return PGUI_RESP_CAPTURED;
+            }
+            if ((text->max_len && text->text_len >= text->max_len) || (text->filter && !text->filter(event.value))) {
+                return PGUI_RESP_CAPTURED_ERR;
             }
 
             if (!text->text) {

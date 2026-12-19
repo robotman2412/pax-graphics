@@ -292,6 +292,10 @@ typedef struct {
 #define PGUI_FLAG_TOPLEVEL     0x00010000U
 // GUI element flag: Disable rounding.
 #define PGUI_FLAG_NOROUNDING   0x00020000U
+// GUI textbox flag: Edit whenever selected, without ACCEPT to start.
+// UP/DOWN/NEXT/PREV are left to the parent (they move the selection), ACCEPT commits (runs the callback) and keeps
+// editing, BACK reverts unsaved changes (and is left to the parent when there are none).
+#define PGUI_FLAG_EDIT_ON_SELECT 0x00040000U
 
 // GUI attribute: Type is selectable.
 #define PGUI_ATTR_SELECTABLE 0x00000001U
@@ -451,6 +455,28 @@ void        pgui_set_text(pgui_elem_t *elem, char const *new_label);
 // Get the txt of a button, label or textbox.
 // Take care not to edit in the textbox while still using this value.
 char const *pgui_get_text(pgui_elem_t *elem);
+// Textboxes: start editing (cursor at the end; the current text becomes the text to revert to).
+void   pgui_textbox_begin(pgui_elem_t *elem);
+// Textboxes: stop editing, without running the callback.
+void   pgui_textbox_end(pgui_elem_t *elem);
+// Textboxes: restore the text from when editing started or was last committed.
+// Returns whether the text changed.
+bool   pgui_textbox_revert(pgui_elem_t *elem);
+// Textboxes: whether the text differs from the text to revert to.
+bool   pgui_textbox_is_modified(pgui_elem_t *elem);
+// Textboxes: cursor position (bytes from the start of the text).
+size_t pgui_textbox_get_cursor(pgui_elem_t *elem);
+// Textboxes: maximum text length in bytes; typing more returns PGUI_RESP_CAPTURED_ERR (0: no limit).
+void   pgui_textbox_set_max_len(pgui_elem_t *elem, size_t max_len);
+// Textboxes: maximum text length in bytes (0: no limit).
+size_t pgui_textbox_get_max_len(pgui_elem_t *elem);
+// Textboxes: only characters for which filter returns true can be typed (NULL: all printable characters).
+void   pgui_textbox_set_filter(pgui_elem_t *elem, bool (*filter)(char c));
+// Commit the textbox being edited in the selected path under root (each container's selected child, down to the
+// deepest one): run its callback and make its text the text to revert to; editing continues.
+// For forms that save on an accept action while a value may still be being typed. Returns whether it committed.
+bool   pgui_commit(pgui_elem_t *root);
+
 // Set the horizontal alignment of a button, label or textbox.
 void        pgui_set_halign(pgui_elem_t *elem, pax_align_t align);
 // Get the horizontal alignment of a button, label or textbox.

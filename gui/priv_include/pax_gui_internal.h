@@ -122,6 +122,12 @@ struct pgui_text {
     bool        allow_realloc;
     // Users are allowed to enter newlines.
     bool        allow_newline;
+    // Textboxes: the text when editing started or was last committed (restored by pgui_textbox_revert).
+    char       *revert_text;
+    // Textboxes: maximum text length in bytes (0: no limit).
+    size_t      max_len;
+    // Textboxes: characters that may be typed (NULL: all printable characters).
+    bool (*filter)(char c);
 };
 
 struct pgui_grid {
