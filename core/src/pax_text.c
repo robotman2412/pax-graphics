@@ -255,7 +255,7 @@ static void dispatch_glyph(
 
     // Select correct shader function.
     if ((ctx->buf->type_info.fmt_type == PAX_BUF_SUBTYPE_PALETTE)
-        || (range->bitmap_mono.bpp == 1 && ctx->color >> 24 == 255)) {
+        || (rsdata.bpp == 1 && ctx->color >> 24 == 255)) {
         shader.promise_callback = text_promise_callback_cutout;
         shader.callback         = pax_shader_font_bmp_pal;
     } else if (ctx->font->recommend_aa) {
