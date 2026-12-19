@@ -42,7 +42,7 @@ typedef struct {
     #define FIXPT_I(c) ((fixpt_t)({(fixpt_raw_t)(c) * FIXPT_FRAC_MUL}))
     #define FIXPT_F(c) ((fixpt_t)({(fixpt_raw_t)((c) * FIXPT_FRAC_MUL_F)}))
 
-static inline fixpt_t fixpt_add(fixpt_t a, fixpt_t b) {
+static inline fixpt_t fixpt_sat_add(fixpt_t a, fixpt_t b) {
     if (a.raw > 0 && b.raw > FIXPT_RAW_MAX - a.raw) {
         return (fixpt_t){FIXPT_RAW_MAX};
     } else if (a.raw < 0 && b.raw < FIXPT_RAW_MIN - a.raw) {
@@ -51,10 +51,10 @@ static inline fixpt_t fixpt_add(fixpt_t a, fixpt_t b) {
         return (fixpt_t){a.raw + b.raw};
     }
 }
-static inline fixpt_t fixpt_sub(fixpt_t a, fixpt_t b) {
-    return fixpt_add(a, (fixpt_t){-b.raw});
+static inline fixpt_t fixpt_sat_sub(fixpt_t a, fixpt_t b) {
+    return fixpt_sat_add(a, (fixpt_t){-b.raw});
 }
-static inline fixpt_t fixpt_mul(fixpt_t a, fixpt_t b) {
+static inline fixpt_t fixpt_sat_mul(fixpt_t a, fixpt_t b) {
     fixpt_wide_t tmp = ((fixpt_wide_t)a.raw * (fixpt_wide_t)b.raw + FIXPT_FRAC_MUL / 2) >> FIXPT_FRAC_BITS;
     if (tmp > FIXPT_RAW_MAX) {
         return (fixpt_t){FIXPT_RAW_MAX};
@@ -64,7 +64,7 @@ static inline fixpt_t fixpt_mul(fixpt_t a, fixpt_t b) {
         return (fixpt_t){(fixpt_raw_t)tmp};
     }
 }
-static inline fixpt_t fixpt_madd(fixpt_t mul_a, fixpt_t mul_b, fixpt_t add) {
+static inline fixpt_t fixpt_sat_madd(fixpt_t mul_a, fixpt_t mul_b, fixpt_t add) {
     fixpt_wide_t tmp  = ((fixpt_wide_t)mul_a.raw * (fixpt_wide_t)mul_b.raw + FIXPT_FRAC_MUL / 2) >> FIXPT_FRAC_BITS;
     tmp              += (fixpt_wide_t)add.raw;
     if (tmp > FIXPT_RAW_MAX) {
@@ -75,7 +75,7 @@ static inline fixpt_t fixpt_madd(fixpt_t mul_a, fixpt_t mul_b, fixpt_t add) {
         return (fixpt_t){(fixpt_raw_t)tmp};
     }
 }
-static inline fixpt_t fixpt_div(fixpt_t lhs, fixpt_t rhs) {
+static inline fixpt_t fixpt_sat_div(fixpt_t lhs, fixpt_t rhs) {
     fixpt_wide_t tmp = (fixpt_wide_t)lhs.raw * FIXPT_FRAC_MUL / (fixpt_wide_t)rhs.raw;
     if (tmp > FIXPT_RAW_MAX) {
         return (fixpt_t){FIXPT_RAW_MAX};
@@ -84,6 +84,26 @@ static inline fixpt_t fixpt_div(fixpt_t lhs, fixpt_t rhs) {
     } else {
         return (fixpt_t){(fixpt_raw_t)tmp};
     }
+}
+
+static inline fixpt_t fixpt_add(fixpt_t a, fixpt_t b) {
+    return (fixpt_t){a.raw + b.raw};
+}
+static inline fixpt_t fixpt_sub(fixpt_t a, fixpt_t b) {
+    return fixpt_add(a, (fixpt_t){-b.raw});
+}
+static inline fixpt_t fixpt_mul(fixpt_t a, fixpt_t b) {
+    fixpt_wide_t tmp = ((fixpt_wide_t)a.raw * (fixpt_wide_t)b.raw + FIXPT_FRAC_MUL / 2) >> FIXPT_FRAC_BITS;
+    return (fixpt_t){(fixpt_raw_t)tmp};
+}
+static inline fixpt_t fixpt_madd(fixpt_t mul_a, fixpt_t mul_b, fixpt_t add) {
+    fixpt_wide_t tmp  = ((fixpt_wide_t)mul_a.raw * (fixpt_wide_t)mul_b.raw + FIXPT_FRAC_MUL / 2) >> FIXPT_FRAC_BITS;
+    tmp              += (fixpt_wide_t)add.raw;
+    return (fixpt_t){(fixpt_raw_t)tmp};
+}
+static inline fixpt_t fixpt_div(fixpt_t lhs, fixpt_t rhs) {
+    fixpt_wide_t tmp = (fixpt_wide_t)lhs.raw * FIXPT_FRAC_MUL / (fixpt_wide_t)rhs.raw;
+    return (fixpt_t){(fixpt_raw_t)tmp};
 }
 
 static inline bool fixpt_lesser(fixpt_t lhs, fixpt_t rhs) {
@@ -148,6 +168,22 @@ typedef float pax_fixpt;
 
     #define FIXPT_I(c) ((fixpt_t)(c))
     #define FIXPT_F(c) ((fixpt_t)(c))
+
+static inline fixpt_t fixpt_sat_add(fixpt_t a, fixpt_t b) {
+    return a + b;
+}
+static inline fixpt_t fixpt_sat_sub(fixpt_t a, fixpt_t b) {
+    return a - b;
+}
+static inline fixpt_t fixpt_sat_mul(fixpt_t a, fixpt_t b) {
+    return a * b;
+}
+static inline fixpt_t fixpt_sat_madd(fixpt_t mul_a, fixpt_t mul_b, fixpt_t add) {
+    return mul_a * mul_b + add;
+}
+static inline fixpt_t fixpt_sat_div(fixpt_t lhs, fixpt_t rhs) {
+    return lhs / rhs;
+}
 
 static inline fixpt_t fixpt_add(fixpt_t a, fixpt_t b) {
     return a + b;
