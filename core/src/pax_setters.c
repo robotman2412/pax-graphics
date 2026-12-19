@@ -319,7 +319,7 @@ void pax_index_setter_32bpp_rev(pax_buf_t *buf, pax_col_t color, int index) {
 // Sets a raw value range from a 1BPP buffer.
 void pax_range_setter_1bpp(pax_buf_t *buf, pax_col_t color, int index, int count) {
     getter_setter_bounds_check(buf, index, count);
-    if (!count) {
+    if (count <= 0) {
         return;
     }
     color &= 0x1;
@@ -332,7 +332,7 @@ void pax_range_setter_1bpp(pax_buf_t *buf, pax_col_t color, int index, int count
         }
     }
     int bytes = count / 8;
-    memset(buf->buf_8bpp + (index / 8), -(int)color, bytes);
+    memset(buf->buf_8bpp + (index / 8), -(int)color, (size_t)bytes);
     index += bytes * 8;
     count -= bytes * 8;
     while (count > 0) {
@@ -345,7 +345,7 @@ void pax_range_setter_1bpp(pax_buf_t *buf, pax_col_t color, int index, int count
 // Sets a raw value range from a 2BPP buffer.
 void pax_range_setter_2bpp(pax_buf_t *buf, pax_col_t color, int index, int count) {
     getter_setter_bounds_check(buf, index, count);
-    if (!count) {
+    if (count <= 0) {
         return;
     }
     color &= 0x3;
@@ -365,7 +365,7 @@ void pax_range_setter_2bpp(pax_buf_t *buf, pax_col_t color, int index, int count
 // Sets a raw value range from a 4BPP buffer.
 void pax_range_setter_4bpp(pax_buf_t *buf, pax_col_t color, int index, int count) {
     getter_setter_bounds_check(buf, index, count);
-    if (!count) {
+    if (count <= 0) {
         return;
     }
     color &= 0xf;
@@ -390,7 +390,7 @@ void pax_range_setter_8bpp(pax_buf_t *buf, pax_col_t color, int index, int count
 // Sets a raw value range from a 16BPP buffer.
 void pax_range_setter_16bpp(pax_buf_t *buf, pax_col_t color, int index, int count) {
     getter_setter_bounds_check(buf, index, count);
-    if (!count) {
+    if (count <= 0) {
         return;
     }
     color &= 0xffff;
@@ -412,7 +412,7 @@ void pax_range_setter_16bpp(pax_buf_t *buf, pax_col_t color, int index, int coun
 // Sets a raw value range from a 24BPP buffer.
 void pax_range_setter_24bpp(pax_buf_t *buf, pax_col_t color, int index, int count) {
     getter_setter_bounds_check(buf, index, count);
-    if (!count) {
+    if (count <= 0) {
         return;
     }
     color &= 0xffffff;
