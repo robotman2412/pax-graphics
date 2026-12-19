@@ -214,9 +214,7 @@ static void axis_aligned_render(
 }
 
 // Dispatch the correct draw call for a glyph.
-static void dispatch_glyph(
-    pax_text_render_t *ctx, pax_vec2f pos, float scale, pax_font_range_t const *range, pax_text_rsdata_t rsdata
-) {
+static void dispatch_glyph(pax_text_render_t *ctx, pax_vec2f pos, float scale, pax_text_rsdata_t rsdata) {
     if (!ctx->do_render && !ctx->mark_dirty) {
         return;
     }
@@ -254,8 +252,7 @@ static void dispatch_glyph(
     };
 
     // Select correct shader function.
-    if ((ctx->buf->type_info.fmt_type == PAX_BUF_SUBTYPE_PALETTE)
-        || (rsdata.bpp == 1 && ctx->color >> 24 == 255)) {
+    if ((ctx->buf->type_info.fmt_type == PAX_BUF_SUBTYPE_PALETTE) || (rsdata.bpp == 1 && ctx->color >> 24 == 255)) {
         shader.promise_callback = text_promise_callback_cutout;
         shader.callback         = pax_shader_font_bmp_pal;
     } else if (ctx->font->recommend_aa) {
@@ -345,7 +342,7 @@ static pax_vec2f text_bitmap_mono(
         rsdata.row_stride = (rsdata.w * rsdata.bpp + 7) / 8;
         rsdata.bitmap     = range->bitmap_mono.glyphs + rsdata.row_stride * rsdata.h * (glyph - range->start);
 
-        dispatch_glyph(ctx, pos, scale, range, rsdata);
+        dispatch_glyph(ctx, pos, scale, rsdata);
     }
 
     // Size calculation is very simple.
@@ -371,7 +368,7 @@ static pax_vec2f text_bitmap_var(
 
         pos.x += dims->draw_x * scale;
         pos.y += dims->draw_y * scale;
-        dispatch_glyph(ctx, pos, scale, range, rsdata);
+        dispatch_glyph(ctx, pos, scale, rsdata);
     }
 
     // Size calculation is very simple.
