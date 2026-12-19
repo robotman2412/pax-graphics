@@ -254,8 +254,9 @@ void pgui_calc_layout(pax_vec2i gfx_size, pgui_elem_t *elem, pgui_theme_t const 
         theme = pgui_get_default_theme();
     }
     elem->flags |= PGUI_FLAG_TOPLEVEL;
-    pgui_calc1_int(gfx_size, (pax_vec2i){0, 0}, elem, theme, 0);
-    pgui_calc2_int(gfx_size, (pax_vec2i){0, 0}, elem, theme, 0);
+    // Same position as pgui_draw() and pgui_event() use for the top-level element.
+    pgui_calc1_int(gfx_size, elem->pos, elem, theme, 0);
+    pgui_calc2_int(gfx_size, elem->pos, elem, theme, 0);
 }
 
 
