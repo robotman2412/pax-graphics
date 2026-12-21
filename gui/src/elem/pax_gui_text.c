@@ -66,6 +66,7 @@ void pgui_del_text(pgui_elem_t *elem) {
     if (text->allow_realloc) {
         free(text->text);
     }
+    free(text->revert_text);
 }
 
 // Text element type.

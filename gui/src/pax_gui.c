@@ -526,6 +526,10 @@ void pgui_set_text(pgui_elem_t *elem, char const *new_label) {
         text->text     = (char *)new_label;
         text->text_len = strlen(new_label);
     }
+    if (text->cursor > text->text_len) {
+        text->cursor = text->text_len;
+    }
+    elem->flags |= PGUI_FLAG_DIRTY;
 }
 
 // Get the txt of a button, label or textbox.

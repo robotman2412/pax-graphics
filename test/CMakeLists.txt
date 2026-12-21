@@ -15,7 +15,10 @@ if(PAX_TEST_ASAN)
 endif()
 
 set(PAX_STATIC ON)
-set(PAX_NO_GUI ON)
+option(PAX_TEST_GUI "Also build pax-gui and its tests" ON)
+if(NOT PAX_TEST_GUI)
+    set(PAX_NO_GUI ON)
+endif()
 add_subdirectory(.. pax-graphics)
 
 set(PAX_TEST_ARGS "" CACHE STRING "Framebuffer arguments passed to every test")
@@ -62,10 +65,21 @@ set(test_cases
     setters/range
 )
 
+set(gui_test_cases
+    gui/textbox
+)
+
+if(PAX_TEST_GUI)
+    list(APPEND test_cases ${gui_test_cases})
+endif()
+
 foreach(test_path IN ITEMS ${test_cases})
     string(REPLACE / - test_target ${test_path})
     add_executable(${test_target} ${test_path}.c)
     target_link_libraries(${test_target} PRIVATE test_harness)
+    if(test_path IN_LIST gui_test_cases)
+        target_link_libraries(${test_target} PRIVATE pax_gui)
+    endif()
     set_target_properties(${test_target} PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_CURRENT_BINARY_DIR}"
     )
