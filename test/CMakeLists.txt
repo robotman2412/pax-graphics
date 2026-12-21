@@ -59,6 +59,7 @@ set(test_cases
     clip/text_underdraw
     dirty/fuzzer
     dirty/text
+    setters/range
 )
 
 foreach(test_path IN ITEMS ${test_cases})
