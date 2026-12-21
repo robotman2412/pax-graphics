@@ -179,7 +179,11 @@ pax_col_t pax_index_getter_16bpp(pax_buf_t const *buf, int index) {
 pax_col_t pax_index_getter_24bpp(pax_buf_t const *buf, int index) {
     getter_setter_bounds_check(buf, index, 1);
     index += 2 * index;
+#if PAX_ENDIAN == PAX_LITTLE_ENDIAN
     return (buf->buf_8bpp[index + 0] << 0) | (buf->buf_8bpp[index + 1] << 8) | (buf->buf_8bpp[index + 2] << 16);
+#else
+    return (buf->buf_8bpp[index + 0] << 16) | (buf->buf_8bpp[index + 1] << 8) | (buf->buf_8bpp[index + 2] << 0);
+#endif
 }
 
 // Gets a raw value from a 32BPP buffer.
@@ -198,7 +202,11 @@ pax_col_t pax_index_getter_16bpp_rev(pax_buf_t const *buf, int index) {
 pax_col_t pax_index_getter_24bpp_rev(pax_buf_t const *buf, int index) {
     getter_setter_bounds_check(buf, index, 1);
     index += 2 * index;
+#if PAX_ENDIAN == PAX_LITTLE_ENDIAN
     return (buf->buf_8bpp[index + 0] << 16) | (buf->buf_8bpp[index + 1] << 8) | (buf->buf_8bpp[index + 2] << 0);
+#else
+    return (buf->buf_8bpp[index + 0] << 0) | (buf->buf_8bpp[index + 1] << 8) | (buf->buf_8bpp[index + 2] << 16);
+#endif
 }
 
 // Gets a raw value from a 32BPP buffer, reversed endianness.
@@ -213,7 +221,8 @@ pax_col_t pax_index_getter_32bpp_rev(pax_buf_t const *buf, int index) {
 // Sets a raw value from a 1BPP buffer.
 void pax_index_setter_1bpp(pax_buf_t *buf, pax_col_t color, int index) {
     getter_setter_bounds_check(buf, index, 1);
-    uint8_t *ptr = &buf->buf_8bpp[index >> 3];
+    uint8_t *ptr  = &buf->buf_8bpp[index >> 3];
+    color        &= 1;
     switch (index & 7) {
         case (0): *ptr = (*ptr & 0xfe) | (color << 0); break;
         case (1): *ptr = (*ptr & 0xfd) | (color << 1); break;
@@ -244,7 +253,8 @@ void pax_index_setter_2bpp(pax_buf_t *buf, pax_col_t color, int index) {
 // Sets a raw value from a 4BPP buffer.
 void pax_index_setter_4bpp(pax_buf_t *buf, pax_col_t color, int index) {
     getter_setter_bounds_check(buf, index, 1);
-    uint8_t *ptr = &buf->buf_8bpp[index >> 1];
+    uint8_t *ptr  = &buf->buf_8bpp[index >> 1];
+    color        &= 15;
     if (index & 1) {
         *ptr = (*ptr & 0x0f) | (color << 4);
     } else {
@@ -348,15 +358,19 @@ void pax_range_setter_2bpp(pax_buf_t *buf, pax_col_t color, int index, int count
     if (count <= 0) {
         return;
     }
-    color &= 0x3;
-    int i  = index;
-    while (i & 3) {
+    color   &= 0x3;
+    int i    = index;
+    int end  = index + count;
+    while ((i & 3) && i < end) {
         pax_index_setter_2bpp(buf, color, i);
         i++;
     }
-    memset(buf->buf_8bpp + i / 4, (int)color * 0x55, (size_t)(index + count - i) / 4);
-    i += (index + count - i) / 4 * 4;
-    while (i < index + count) {
+    int bytes = (end - i) / 4;
+    if (bytes > 0) {
+        memset(buf->buf_8bpp + i / 4, (int)color * 0x55, (size_t)bytes);
+        i += bytes * 4;
+    }
+    while (i < end) {
         pax_index_setter_2bpp(buf, color, i);
         i++;
     }
@@ -384,6 +398,9 @@ void pax_range_setter_4bpp(pax_buf_t *buf, pax_col_t color, int index, int count
 // Sets a raw value range from a 8BPP buffer.
 void pax_range_setter_8bpp(pax_buf_t *buf, pax_col_t color, int index, int count) {
     getter_setter_bounds_check(buf, index, count);
+    if (count <= 0) {
+        return;
+    }
     memset(buf->buf_8bpp + index, (int)color, (size_t)count);
 }
 
@@ -395,7 +412,8 @@ void pax_range_setter_16bpp(pax_buf_t *buf, pax_col_t color, int index, int coun
     }
     color &= 0xffff;
     int i  = index;
-    if (i & 1) {
+    // Pairs of pixels are written as 32-bit words, which must be aligned.
+    if ((uintptr_t)(buf->buf_16bpp + i) & 2) {
         pax_index_setter_16bpp(buf, color, i);
         i++;
     }
@@ -417,7 +435,8 @@ void pax_range_setter_24bpp(pax_buf_t *buf, pax_col_t color, int index, int coun
     }
     color &= 0xffffff;
     int i  = index;
-    if (i & 1) {
+    // Pairs of pixels are written as 16-bit words, which must be aligned.
+    if ((uintptr_t)(buf->buf_8bpp + i * 3) & 1) {
         pax_index_setter_24bpp(buf, color, i);
         i++;
     }
@@ -468,7 +487,6 @@ void pax_range_setter_32bpp_rev(pax_buf_t *buf, pax_col_t color, int index, int 
 // Sets a raw value range from any buffer.
 void pax_range_setter_generic(pax_buf_t *buf, pax_col_t color, int index, int count) {
     for (int i = 0; i < count; i++) {
-        pax_col_t base = buf->buf2col(buf, buf->getter(buf, i + index));
         buf->setter(buf, color, i + index);
     }
 }
