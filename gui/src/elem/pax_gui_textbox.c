@@ -280,7 +280,8 @@ pgui_resp_t pgui_event_textbox(
             return PGUI_RESP_CAPTURED;
         }
         // BACK reverts unsaved changes; without any it's left to the parent.
-        if (event.input == PGUI_INPUT_BACK) {
+        // A BACK that carries a backspace / delete character (as from pax-sdl) deletes instead.
+        if (event.input == PGUI_INPUT_BACK && event.value != '\b' && event.value != 0x7F) {
             if (event.type == PGUI_EVENT_TYPE_PRESS && pgui_textbox_revert(elem)) {
                 pgui_calc2_textbox(gfx_size, pos, elem, theme, flags);
                 return PGUI_RESP_CAPTURED;

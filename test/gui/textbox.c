@@ -92,6 +92,31 @@ static int test_commit_and_revert(void) {
     TEST_OK();
 }
 
+// Backspace sent as BACK with a '\b' value (as pax-sdl does) deletes instead of reverting.
+static int test_backspace_as_back(void) {
+    pgui_elem_t *box = new_textbox("abc");
+    pgui_enable_flags(box, PGUI_FLAG_EDIT_ON_SELECT);
+    type(box, 'd');
+    TEST_ASSERT(send(box, PGUI_EVENT_TYPE_PRESS, PGUI_INPUT_BACK, '\b') == PGUI_RESP_CAPTURED);
+    send(box, PGUI_EVENT_TYPE_RELEASE, PGUI_INPUT_BACK, '\b');
+    TEST_ASSERT(strcmp(pgui_get_text(box), "abc") == 0, "text is '%s'", pgui_get_text(box));
+    TEST_ASSERT(send(box, PGUI_EVENT_TYPE_PRESS, PGUI_INPUT_BACK, '\b') == PGUI_RESP_CAPTURED);
+    send(box, PGUI_EVENT_TYPE_RELEASE, PGUI_INPUT_BACK, '\b');
+    TEST_ASSERT(strcmp(pgui_get_text(box), "ab") == 0, "text is '%s'", pgui_get_text(box));
+    TEST_ASSERT(pgui_get_flags(box) & PGUI_FLAG_ACTIVE, "still editing after backspace");
+    pgui_delete(box);
+
+    // The same without edit on select.
+    box = new_textbox("abc");
+    pgui_textbox_begin(box);
+    TEST_ASSERT(send(box, PGUI_EVENT_TYPE_PRESS, PGUI_INPUT_BACK, '\b') == PGUI_RESP_CAPTURED);
+    send(box, PGUI_EVENT_TYPE_RELEASE, PGUI_INPUT_BACK, '\b');
+    TEST_ASSERT(strcmp(pgui_get_text(box), "ab") == 0, "text is '%s'", pgui_get_text(box));
+    TEST_ASSERT(pgui_get_flags(box) & PGUI_FLAG_ACTIVE, "still editing after backspace");
+    pgui_delete(box);
+    TEST_OK();
+}
+
 // Maximum length and input filter.
 static int test_limits(void) {
     pgui_elem_t *box = new_textbox("abcd");
@@ -171,6 +196,7 @@ static int test_textbox(pax_buf_t *gfx) {
     TEST_RETRHOW(test_edit_on_select());
     TEST_RETRHOW(test_without_flag());
     TEST_RETRHOW(test_commit_and_revert());
+    TEST_RETRHOW(test_backspace_as_back());
     TEST_RETRHOW(test_limits());
     TEST_RETRHOW(test_forced_commit());
     TEST_RETRHOW(test_set_text_clamps_cursor());
