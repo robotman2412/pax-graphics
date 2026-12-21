@@ -659,7 +659,7 @@ __attribute__((always_inline)) static inline void pax_sasr_blit_char_impl_2(
                     // Multiply value into 0-255 range.
                     value            = (value * alpha_mul) >> 8;
                     // Perform correct alpha-blending.
-                    pax_col_t top    = color | (value << 24);
+                    pax_col_t top    = color | ((pax_col_t)value << 24);
                     pax_col_t base   = buf->buf2col(buf, buf->getter(buf, offset));
                     pax_col_t merged = pax_col_merge(base, top);
                     buf->setter(buf, buf->col2buf(buf, merged), offset);
