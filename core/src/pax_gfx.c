@@ -593,7 +593,7 @@ pax_col_t PRIVATE_pax_col_hsv(uint8_t a, uint16_t h, uint8_t s, uint8_t v) {
             break;
     }
     // Merge.
-    return (a << 24) | (r << 16) | (g << 8) | b;
+    return ((pax_col_t)a << 24) | ((pax_col_t)r << 16) | ((pax_col_t)g << 8) | b;
 }
 
 // Internal method for RGB to HSV.
