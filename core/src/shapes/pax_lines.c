@@ -63,6 +63,12 @@ void pax_draw_thick_line(pax_buf_t *buf, pax_col_t color, float x0, float y0, fl
         vert[i] = matrix_2d_transform_alt(buf->stack_2d.value, vert[i]);
     }
 #endif
+#if CONFIG_PAX_COMPILE_ORIENTATION
+    // Rotate points.
+    for (int i = 0; i < 4; i++) {
+        vert[i] = pax_orient_det_vec2f(buf, vert[i]);
+    }
+#endif
     pax_dispatch_unshaded_quad(
         buf,
         color,
