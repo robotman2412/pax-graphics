@@ -70,7 +70,7 @@ pax_col_t pax_shader_font_bmp(pax_col_t tint, pax_col_t existing, int x, int y, 
     uint8_t value = sample_glyph(glyph_x, glyph_y, args);
 
     // Alpha-blend with the existing color.
-    tint = (tint & 0x00ffffff) | (pax_lerp(value, 0, tint >> 24) << 24);
+    tint = (tint & 0x00ffffff) | ((pax_col_t)pax_lerp(value, 0, tint >> 24) << 24);
     return pax_col_merge_inlined(existing, tint);
 }
 
@@ -122,7 +122,7 @@ pax_col_t pax_shader_font_bmp_aa(pax_col_t tint, pax_col_t existing, int x, int 
     uint8_t value = c4 + (c5 - c4) * dy / 256;
 
     // Alpha-blend with the existing color.
-    tint = (tint & 0x00ffffff) | (pax_lerp(value, 0, tint >> 24) << 24);
+    tint = (tint & 0x00ffffff) | ((pax_col_t)pax_lerp(value, 0, tint >> 24) << 24);
     return pax_col_merge_inlined(existing, tint);
 }
 
