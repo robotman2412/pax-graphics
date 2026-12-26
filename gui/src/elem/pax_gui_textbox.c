@@ -222,12 +222,14 @@ pgui_resp_t pgui_event_textbox(
                 if (!text->allow_realloc) {
                     return PGUI_RESP_CAPTURED_ERR;
                 }
-                void *mem = realloc(text->text, text->text_cap * 2 + 1);
+                // An empty text (capacity 0) can't be doubled.
+                size_t new_cap = text->text_cap ? text->text_cap * 2 : 4;
+                void  *mem     = realloc(text->text, new_cap + 1);
                 if (!mem) {
                     return PGUI_RESP_CAPTURED_ERR;
                 }
-                text->text      = mem;
-                text->text_cap *= 2;
+                text->text     = mem;
+                text->text_cap = new_cap;
             }
 
             // Move text after cursor.
