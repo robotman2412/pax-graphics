@@ -462,6 +462,7 @@ void pgui_delete(pgui_elem_t *elem) {
         elem->type->del2(elem);
     if (elem->type->del)
         elem->type->del(elem);
+    free(elem->children);
     free(elem);
 }
 
