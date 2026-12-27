@@ -294,7 +294,8 @@ typedef struct {
 #define PGUI_FLAG_NOROUNDING   0x00020000U
 // GUI textbox flag: Edit whenever selected, without ACCEPT to start.
 // UP/DOWN/NEXT/PREV are left to the parent (they move the selection), ACCEPT commits (runs the callback) and keeps
-// editing, BACK reverts unsaved changes (and is left to the parent when there are none).
+// editing, BACK reverts unsaved changes (and is left to the parent when there are none). Moving the selection away
+// ends the edit; changes are kept (without running the callback) and a later BACK no longer reverts them.
 #define PGUI_FLAG_EDIT_ON_SELECT 0x00040000U
 
 // GUI attribute: Type is selectable.

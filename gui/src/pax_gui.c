@@ -615,8 +615,8 @@ bool pgui_get_col_growable(pgui_elem_t *elem, int col) {
 }
 
 
-// Clear element selection
-static void pgui_clear_selection(pgui_elem_t *elem) {
+// Clear element selection: the element and its selected path stop being highlighted and active (an edit ends).
+void pgui_clear_selection(pgui_elem_t *elem) {
     while (1) {
         elem->flags &= ~PGUI_FLAG_ACTIVE & ~PGUI_FLAG_HIGHLIGHT;
         if (elem->selected >= 0 && (size_t)elem->selected < elem->children_len && elem->children[elem->selected]) {

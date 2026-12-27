@@ -191,6 +191,47 @@ static int test_inactive_stops_editing(void) {
     TEST_OK();
 }
 
+// Navigating away from an edit-on-select textbox ends the edit: on return, BACK doesn't undo the earlier changes.
+static int test_navigate_away_ends_edit(void) {
+    pgui_elem_t *grid  = pgui_new_grid2(1, 2);
+    pgui_elem_t *box   = pgui_new_textbox(count_callback);
+    pgui_elem_t *other = pgui_new_textbox(count_callback);
+    pgui_set_text(box, "abc");
+    pgui_set_text(other, "xyz");
+    pgui_enable_flags(box, PGUI_FLAG_EDIT_ON_SELECT);
+    pgui_enable_flags(other, PGUI_FLAG_EDIT_ON_SELECT);
+    pgui_child_append(grid, box);
+    pgui_child_append(grid, other);
+    pgui_set_selection(grid, 0);
+    pgui_calc_layout((pax_vec2i){320, 240}, grid, NULL);
+
+    type(grid, 'd');
+    TEST_ASSERT(strcmp(pgui_get_text(box), "abcd") == 0, "text is '%s'", pgui_get_text(box));
+    TEST_ASSERT(press(grid, PGUI_INPUT_DOWN) == PGUI_RESP_CAPTURED);
+    TEST_ASSERT(pgui_get_selection(grid) == 1);
+    TEST_ASSERT(!(pgui_get_flags(box) & PGUI_FLAG_ACTIVE), "still editing after navigating away");
+    TEST_ASSERT(press(grid, PGUI_INPUT_UP) == PGUI_RESP_CAPTURED);
+    TEST_ASSERT(pgui_get_selection(grid) == 0);
+
+    // Nothing to revert in this edit: BACK is left to the parent and the text stays.
+    TEST_ASSERT(press(grid, PGUI_INPUT_BACK) == PGUI_RESP_IGNORED);
+    TEST_ASSERT(strcmp(pgui_get_text(box), "abcd") == 0, "text is '%s'", pgui_get_text(box));
+
+    // Changes made in this edit are still reverted.
+    type(grid, 'e');
+    TEST_ASSERT(press(grid, PGUI_INPUT_BACK) == PGUI_RESP_CAPTURED);
+    TEST_ASSERT(strcmp(pgui_get_text(box), "abcd") == 0, "text is '%s'", pgui_get_text(box));
+
+    // The same with NEXT / PREV.
+    type(grid, 'f');
+    TEST_ASSERT(press(grid, PGUI_INPUT_NEXT) == PGUI_RESP_CAPTURED);
+    TEST_ASSERT(press(grid, PGUI_INPUT_PREV) == PGUI_RESP_CAPTURED);
+    TEST_ASSERT(press(grid, PGUI_INPUT_BACK) == PGUI_RESP_IGNORED);
+    TEST_ASSERT(strcmp(pgui_get_text(box), "abcdf") == 0, "text is '%s'", pgui_get_text(box));
+    pgui_delete_recursive(grid);
+    TEST_OK();
+}
+
 static int test_textbox(pax_buf_t *gfx) {
     (void)gfx;
     TEST_RETRHOW(test_edit_on_select());
@@ -201,6 +242,7 @@ static int test_textbox(pax_buf_t *gfx) {
     TEST_RETRHOW(test_forced_commit());
     TEST_RETRHOW(test_set_text_clamps_cursor());
     TEST_RETRHOW(test_inactive_stops_editing());
+    TEST_RETRHOW(test_navigate_away_ends_edit());
     TEST_OK();
 }
 
