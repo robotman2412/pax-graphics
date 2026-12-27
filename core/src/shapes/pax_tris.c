@@ -27,15 +27,15 @@ void pax_simple_tri(pax_buf_t *buf, pax_col_t color, float x0, float y0, float x
 
 #if CONFIG_PAX_COMPILE_ORIENTATION
     // Rotate points.
-    pax_vec1_t tmp = pax_orient_det_vec2f(buf, (pax_vec2f){x0, y0});
-    x0             = tmp.x;
-    y0             = tmp.y;
-    tmp            = pax_orient_det_vec2f(buf, (pax_vec2f){x1, y1});
-    x1             = tmp.x;
-    y1             = tmp.y;
-    tmp            = pax_orient_det_vec2f(buf, (pax_vec2f){x2, y2});
-    x2             = tmp.x;
-    y2             = tmp.y;
+    pax_vec2f tmp = pax_orient_det_vec2f(buf, (pax_vec2f){x0, y0});
+    x0            = tmp.x;
+    y0            = tmp.y;
+    tmp           = pax_orient_det_vec2f(buf, (pax_vec2f){x1, y1});
+    x1            = tmp.x;
+    y1            = tmp.y;
+    tmp           = pax_orient_det_vec2f(buf, (pax_vec2f){x2, y2});
+    x2            = tmp.x;
+    y2            = tmp.y;
 #endif
 
     pax_dispatch_unshaded_tri(buf, color, (pax_trif){x0, y0, x1, y1, x2, y2});
@@ -99,15 +99,15 @@ void pax_shade_tri(
 
 #if CONFIG_PAX_COMPILE_ORIENTATION
     // Rotate points.
-    pax_vec1_t tmp = pax_orient_det_vec2f(buf, (pax_vec2f){x0, y0});
-    x0             = tmp.x;
-    y0             = tmp.y;
-    tmp            = pax_orient_det_vec2f(buf, (pax_vec2f){x1, y1});
-    x1             = tmp.x;
-    y1             = tmp.y;
-    tmp            = pax_orient_det_vec2f(buf, (pax_vec2f){x2, y2});
-    x2             = tmp.x;
-    y2             = tmp.y;
+    pax_vec2f tmp = pax_orient_det_vec2f(buf, (pax_vec2f){x0, y0});
+    x0            = tmp.x;
+    y0            = tmp.y;
+    tmp           = pax_orient_det_vec2f(buf, (pax_vec2f){x1, y1});
+    x1            = tmp.x;
+    y1            = tmp.y;
+    tmp           = pax_orient_det_vec2f(buf, (pax_vec2f){x2, y2});
+    x2            = tmp.x;
+    y2            = tmp.y;
 #endif
 
     if (!uvs) {

@@ -30,8 +30,7 @@
     #ifdef PDHG_STATIC
 static
     #endif
-    void
-    PDHG_NAME(
+    void PDHG_NAME(
     #ifdef PDHG_MCR
         bool odd_scanline,
     #endif
@@ -57,53 +56,53 @@ static
     #endif
     ) {
 
-    fixpt_t x0 = _x0;
-    fixpt_t y0 = _y0;
-    fixpt_t x1 = _x1;
-    fixpt_t y1 = _y1;
-    fixpt_t x2 = _x2;
-    fixpt_t y2 = _y2;
+    fixpt_old_t x0 = _x0;
+    fixpt_old_t y0 = _y0;
+    fixpt_old_t x1 = _x1;
+    fixpt_old_t y1 = _y1;
+    fixpt_old_t x2 = _x2;
+    fixpt_old_t y2 = _y2;
     #ifdef PDHG_NORMAL_UV
-    fixpt_t u0 = _u0;
-    fixpt_t v0 = _v0;
-    fixpt_t u1 = _u1;
-    fixpt_t v1 = _v1;
-    fixpt_t u2 = _u2;
-    fixpt_t v2 = _v2;
+    fixpt_old_t u0 = _u0;
+    fixpt_old_t v0 = _v0;
+    fixpt_old_t u1 = _u1;
+    fixpt_old_t v1 = _v1;
+    fixpt_old_t u2 = _u2;
+    fixpt_old_t v2 = _v2;
     #endif
 
     // Sort points by height.
     if (y1 < y0) {
-        PAX_SWAP(fixpt_t, x0, x1)
-        PAX_SWAP(fixpt_t, y0, y1)
+        PAX_SWAP(fixpt_old_t, x0, x1)
+        PAX_SWAP(fixpt_old_t, y0, y1)
     #ifdef PDHG_NORMAL_UV
-        PAX_SWAP(fixpt_t, u0, u1)
-        PAX_SWAP(fixpt_t, v0, v1)
+        PAX_SWAP(fixpt_old_t, u0, u1)
+        PAX_SWAP(fixpt_old_t, v0, v1)
     #endif
     }
     if (y2 < y0) {
-        PAX_SWAP(fixpt_t, x0, x2)
-        PAX_SWAP(fixpt_t, y0, y2)
+        PAX_SWAP(fixpt_old_t, x0, x2)
+        PAX_SWAP(fixpt_old_t, y0, y2)
     #ifdef PDHG_NORMAL_UV
-        PAX_SWAP(fixpt_t, u0, u2)
-        PAX_SWAP(fixpt_t, v0, v2)
+        PAX_SWAP(fixpt_old_t, u0, u2)
+        PAX_SWAP(fixpt_old_t, v0, v2)
     #endif
     }
     if (y2 < y1) {
-        PAX_SWAP(fixpt_t, x1, x2)
-        PAX_SWAP(fixpt_t, y1, y2)
+        PAX_SWAP(fixpt_old_t, x1, x2)
+        PAX_SWAP(fixpt_old_t, y1, y2)
     #ifdef PDHG_NORMAL_UV
-        PAX_SWAP(fixpt_t, u1, u2)
-        PAX_SWAP(fixpt_t, v1, v2)
+        PAX_SWAP(fixpt_old_t, u1, u2)
+        PAX_SWAP(fixpt_old_t, v1, v2)
     #endif
     }
 
     // Interpolate coordinates.
-    fixpt_t coeff = (y1 - y0) / (y2 - y0);
-    fixpt_t x1b   = x0 + (x2 - x0) * coeff;
+    fixpt_old_t coeff = (y1 - y0) / (y2 - y0);
+    fixpt_old_t x1b   = x0 + (x2 - x0) * coeff;
     #ifdef PDHG_NORMAL_UV
-    fixpt_t u1b = u0 + (u2 - u0) * coeff;
-    fixpt_t v1b = v0 + (v2 - v0) * coeff;
+    fixpt_old_t u1b = u0 + (u2 - u0) * coeff;
+    fixpt_old_t v1b = v0 + (v2 - v0) * coeff;
     #endif
 
     // Top half.

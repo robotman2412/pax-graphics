@@ -45,8 +45,7 @@
     #ifdef PDHG_STATIC
 static
     #endif
-    void
-    PDHG_NAME(
+    void PDHG_NAME(
     #ifdef PDHG_MCR
         bool odd_scanline,
     #endif
@@ -55,22 +54,22 @@ static
     #ifdef PDHG_SHADED
         pax_shader_t const *shader,
     #endif
-        fixpt_t x0a,
-        fixpt_t x0b,
-        fixpt_t y0,
-        fixpt_t x1a,
-        fixpt_t x1b,
-        fixpt_t y1
+        fixpt_old_t x0a,
+        fixpt_old_t x0b,
+        fixpt_old_t y0,
+        fixpt_old_t x1a,
+        fixpt_old_t x1b,
+        fixpt_old_t y1
     #ifdef PDHG_NORMAL_UV
         ,
-        fixpt_t u0a,
-        fixpt_t v0a,
-        fixpt_t u0b,
-        fixpt_t v0b,
-        fixpt_t u1a,
-        fixpt_t v1a,
-        fixpt_t u1b,
-        fixpt_t v1b
+        fixpt_old_t u0a,
+        fixpt_old_t v0a,
+        fixpt_old_t u0b,
+        fixpt_old_t v0b,
+        fixpt_old_t u1a,
+        fixpt_old_t v1a,
+        fixpt_old_t u1b,
+        fixpt_old_t v1b
     #endif
     ) {
 
@@ -99,17 +98,17 @@ static
 
     // Sort points by X.
     if (x0a > x0b) {
-        PAX_SWAP(fixpt_t, x0a, x0b);
+        PAX_SWAP(fixpt_old_t, x0a, x0b);
     #ifdef PDHG_NORMAL_UV
-        PAX_SWAP(fixpt_t, u0a, u0b);
-        PAX_SWAP(fixpt_t, v0a, v0b);
+        PAX_SWAP(fixpt_old_t, u0a, u0b);
+        PAX_SWAP(fixpt_old_t, v0a, v0b);
     #endif
     }
     if (x1a > x1b) {
-        PAX_SWAP(fixpt_t, x1a, x1b);
+        PAX_SWAP(fixpt_old_t, x1a, x1b);
     #ifdef PDHG_NORMAL_UV
-        PAX_SWAP(fixpt_t, u1a, u1b);
-        PAX_SWAP(fixpt_t, v1a, v1b);
+        PAX_SWAP(fixpt_old_t, u1a, u1b);
+        PAX_SWAP(fixpt_old_t, v1a, v1b);
     #endif
     }
 
@@ -135,28 +134,28 @@ static
     #endif
 
     // Determine X deltas.
-    fixpt_t x0a_x1a_dx = (x1a - x0a) / (y1 - y0);
-    fixpt_t x0b_x1b_dx = (x1b - x0b) / (y1 - y0);
+    fixpt_old_t x0a_x1a_dx = (x1a - x0a) / (y1 - y0);
+    fixpt_old_t x0b_x1b_dx = (x1b - x0b) / (y1 - y0);
 
     #ifdef PDHG_NORMAL_UV
     // Determine UV deltas.
-    fixpt_t u0a_u1a_du = (u1a - u0a) / (y1 - y0);
-    fixpt_t u0b_u1b_du = (u1b - u0b) / (y1 - y0);
-    fixpt_t v0a_v1a_dv = (v1a - v0a) / (y1 - y0);
-    fixpt_t v0b_v1b_dv = (v1b - v0b) / (y1 - y0);
+    fixpt_old_t u0a_u1a_du = (u1a - u0a) / (y1 - y0);
+    fixpt_old_t u0b_u1b_du = (u1b - u0b) / (y1 - y0);
+    fixpt_old_t v0a_v1a_dv = (v1a - v0a) / (y1 - y0);
+    fixpt_old_t v0b_v1b_dv = (v1b - v0b) / (y1 - y0);
     #endif
 
     // Initial X interpolation.
-    fixpt_t coeff = (iy0 + 0.5f) - y0;
-    fixpt_t x_a   = x0a + x0a_x1a_dx * coeff;
-    fixpt_t x_b   = x0b + x0b_x1b_dx * coeff;
+    fixpt_old_t coeff = (iy0 + 0.5f) - y0;
+    fixpt_old_t x_a   = x0a + x0a_x1a_dx * coeff;
+    fixpt_old_t x_b   = x0b + x0b_x1b_dx * coeff;
 
     #ifdef PDHG_NORMAL_UV
     // Initial UV interpolation.
-    fixpt_t u_a = u0a + u0a_u1a_du * coeff;
-    fixpt_t u_b = u0b + u0b_u1b_du * coeff;
-    fixpt_t v_a = v0a + v0a_v1a_dv * coeff;
-    fixpt_t v_b = v0b + v0b_v1b_dv * coeff;
+    fixpt_old_t u_a = u0a + u0a_u1a_du * coeff;
+    fixpt_old_t u_b = u0b + u0b_u1b_du * coeff;
+    fixpt_old_t v_a = v0a + v0a_v1a_dv * coeff;
+    fixpt_old_t v_b = v0b + v0b_v1b_dv * coeff;
     #endif
 
     // Vertical drawing loop.
@@ -180,15 +179,15 @@ static
 
     #ifdef PDHG_NORMAL_UV
         // Determine UV deltas.
-        fixpt_t du = (u_b - u_a) / (x_b - x_a);
-        fixpt_t dv = (v_b - v_a) / (x_b - x_a);
+        fixpt_old_t du = (u_b - u_a) / (x_b - x_a);
+        fixpt_old_t dv = (v_b - v_a) / (x_b - x_a);
 
         // Interpolate UV.
-        coeff     = (ixa + 0.5) - x_a;
-        fixpt_t u = u_a + du * coeff;
-        fixpt_t v = v_a + dv * coeff;
+        coeff         = (ixa + 0.5) - x_a;
+        fixpt_old_t u = u_a + du * coeff;
+        fixpt_old_t v = v_a + dv * coeff;
     #elif defined(PDHG_SHADED)
-        fixpt_t u = 0, v = 0;
+        fixpt_old_t u = 0, v = 0;
     #endif
 
     #ifdef PDHG_SHADED

@@ -9,6 +9,8 @@ set(include ${CMAKE_CURRENT_LIST_DIR}/include)
 
 
 set(pax_gfx_srcs
+    ${src}/arith/pax_matrix.c
+
     ${src}/fonts/font_bitmap_7x9.c
     ${src}/fonts/font_bitmap_sky.c
     ${src}/fonts/font_bitmap_permanentmarker.c
@@ -33,7 +35,6 @@ set(pax_gfx_srcs
 
     ${src}/pax_fonts.c
     ${src}/pax_gfx.c
-    ${src}/pax_matrix.c
     ${src}/pax_orientation.c
     ${src}/pax_renderer.c
     ${src}/pax_setters.c
@@ -44,7 +45,7 @@ set(pax_gfx_srcs
     ${src}/ptq/src/ptq.c
 )
 
-set(pax_gfx_include ${include} ${src}/ptq/src)
+set(pax_gfx_include ${include} ${include}/arith ${src}/ptq/src)
 
 set(pax_gfx_options
     -D__PAX_VERSION_IS_SNAPSHOT=${PAX_VERSION_IS_SNAPSHOT}

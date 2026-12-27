@@ -59,6 +59,8 @@ set(test_cases
     clip/text_underdraw
     dirty/fuzzer
     dirty/text
+    rendering/rect_sampling
+    rendering/quad_sampling
 )
 
 foreach(test_path IN ITEMS ${test_cases})
@@ -85,3 +87,23 @@ foreach(test_path IN ITEMS ${test_cases})
         endforeach()
     endforeach()
 endforeach()
+
+# A one-pixel span has no interval between samples for UV interpolation.
+add_test(NAME rect-single-pixel COMMAND rect-sampling --single-pixel ${framebuffer_args})
+set_tests_properties(rect-single-pixel PROPERTIES SKIP_RETURN_CODE 99)
+
+function(add_fixpt_test name fixed long_fixed bits)
+    add_executable(${name} arith/fixpt.c)
+    target_include_directories(${name} PRIVATE ../core/include)
+    target_compile_definitions(${name} PRIVATE
+        CONFIG_PAX_USE_FIXED_POINT=${fixed}
+        CONFIG_PAX_USE_LONG_FIXED_POINT=${long_fixed}
+        EXPECTED_BITS=${bits}
+    )
+    target_link_libraries(${name} PRIVATE m)
+    add_test(NAME ${name} COMMAND ${name})
+endfunction()
+
+add_fixpt_test(fixpt-32 1 0 32)
+add_fixpt_test(fixpt-64 1 1 64)
+add_fixpt_test(fixpt-float32 0 0 32)

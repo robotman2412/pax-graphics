@@ -46,10 +46,15 @@ void pax_swr_unshaded_line(pax_buf_t *buf, pax_col_t color, pax_linef shape) {
     pax_line_unshaded(buf, color, shape.x0, shape.y0, shape.x1, shape.y1);
 }
 
-// Draw a solid-colored rectangle.
-void pax_swr_unshaded_rect(pax_buf_t *buf, pax_col_t color, pax_rectf shape) {
-    pax_rect_unshaded(buf, color, shape.x, shape.y, shape.w, shape.h);
-}
+#define PAX_TEMPLATE_NAME      pax_swr_unshaded_rect
+#define PAX_TEMPLATE_SHADED    false
+#define PAX_TEMPLATE_INTERLACE false
+#include "template/pax_rect_template.inc"
+
+// // Draw a solid-colored rectangle.
+// void pax_swr_unshaded_rect(pax_buf_t *buf, pax_col_t color, pax_rectf shape) {
+//     pax_rect_unshaded(buf, color, shape.x, shape.y, shape.w, shape.h);
+// }
 
 // Draw a solid-colored quad.
 void pax_swr_unshaded_quad(pax_buf_t *buf, pax_col_t color, pax_quadf shape) {
@@ -67,15 +72,50 @@ void pax_swr_shaded_line(pax_buf_t *buf, pax_col_t color, pax_linef shape, pax_s
     pax_line_shaded(buf, color, shader, shape.x0, shape.y0, shape.x1, shape.y1, uv.x0, uv.y0, uv.x1, uv.y1);
 }
 
+#define PAX_TEMPLATE_NAME      pax_swr_shaded_rect_uv2
+#define PAX_TEMPLATE_SHADED    true
+#define PAX_TEMPLATE_INTERLACE false
+#define PAX_TEMPLATE_UV        2
+#include "template/pax_rect_template.inc"
+#define PAX_TEMPLATE_NAME      pax_swr_shaded_rect_uv1
+#define PAX_TEMPLATE_SHADED    true
+#define PAX_TEMPLATE_INTERLACE false
+#define PAX_TEMPLATE_UV        1
+#include "template/pax_rect_template.inc"
+#define PAX_TEMPLATE_NAME      pax_swr_shaded_rect_uv0
+#define PAX_TEMPLATE_SHADED    true
+#define PAX_TEMPLATE_INTERLACE false
+#define PAX_TEMPLATE_UV        0
+#include "template/pax_rect_template.inc"
+
 // Draw a rectangle with a shader.
 void pax_swr_shaded_rect(pax_buf_t *buf, pax_col_t color, pax_rectf shape, pax_shader_t const *shader, pax_quadf uv) {
-    // clang-format off
-    pax_rect_shaded(
-        buf, color, shader,
-        shape.x, shape.y, shape.w, shape.h,
-        uv.x0, uv.y0, uv.x1, uv.y1, uv.x2, uv.y2, uv.x3, uv.y3
-    );
-    // clang-format on
+    // // clang-format off
+    // pax_rect_shaded(
+    //     buf, color, shader,
+    //     shape.x, shape.y, shape.w, shape.h,
+    //     uv.x0, uv.y0, uv.x1, uv.y1, uv.x2, uv.y2, uv.x3, uv.y3
+    // );
+    // // clang-format on
+    // return;
+
+    pax_promise_func_t fn      = (pax_promise_func_t)shader->promise_callback;
+    uint32_t           promise = fn ? fn(buf, color, shader->callback_args) : 0;
+
+    if (promise & PAX_PROMISE_IGNORE_UVS) {
+        // Ignore UVs.
+        pax_swr_shaded_rect_uv0(buf, color, shape, shader);
+        return;
+    }
+
+    if (uv.y0 == uv.y1 && uv.y2 == uv.y3 && uv.x0 == uv.x3 && uv.x1 == uv.x2) {
+        // Make some assumptions about UVs.
+        pax_swr_shaded_rect_uv1(buf, color, shape, shader, (pax_2vec2f){uv.x0, uv.y0, uv.x2, uv.y2});
+        return;
+    }
+
+    // Use the more expensive generic implementation.
+    pax_swr_shaded_rect_uv2(buf, color, shape, shader, uv);
 }
 
 // Draw a quad with a shader.

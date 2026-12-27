@@ -9,12 +9,12 @@
 PAX_HEADER_BEGIN
 
 #if !CONFIG_PAX_USE_FIXED_POINT
-typedef float fixpt_t;
+typedef float fixpt_old_t;
 
-static inline constexpr fixpt_t operator""_fix(unsigned long long in) {
+static inline constexpr fixpt_old_t operator""_fix(unsigned long long in) {
     return in;
 }
-static inline constexpr fixpt_t operator""_fix(long double in) {
+static inline constexpr fixpt_old_t operator""_fix(long double in) {
     return in;
 }
 #else
@@ -40,7 +40,7 @@ typedef int64_t fixpt_long_raw_t;
     #define FIXPT_MAX ((long double)INT64_MAX / PAX_FIXPT_MUL)
     #define FIXPT_MIN ((long double)INT64_MIN / PAX_FIXPT_MUL)
 
-class fixpt_t {
+class fixpt_old_t {
   public:
     fixpt_raw_t raw_value;
 
@@ -72,7 +72,7 @@ class fixpt_t {
     template <typename T> static constexpr T _to(fixpt_raw_t in) {
         return (T)(in / (long double)PAX_FIXPT_MUL);
     }
-    constexpr fixpt_t(fixpt_raw_t val, bool dummy) : raw_value(val) {
+    constexpr fixpt_old_t(fixpt_raw_t val, bool dummy) : raw_value(val) {
         (void)dummy;
     }
     static fixpt_raw_t constexpr saturate_add(fixpt_raw_t a, fixpt_raw_t b) {
@@ -85,43 +85,43 @@ class fixpt_t {
 
   public:
     // Create from raw value (instead of conversion).
-    static constexpr fixpt_t from_raw(fixpt_raw_t raw) {
-        return fixpt_t(raw, false);
+    static constexpr fixpt_old_t from_raw(fixpt_raw_t raw) {
+        return fixpt_old_t(raw, false);
     }
 
     // Default (0).
-    constexpr fixpt_t() : raw_value(0) {
+    constexpr fixpt_old_t() : raw_value(0) {
     }
     // Keep default copy constructor.
-    constexpr fixpt_t(fixpt_t const &in) = default;
+    constexpr fixpt_old_t(fixpt_old_t const &in) = default;
     // Keep default move constructor.
-    constexpr fixpt_t(fixpt_t &&in)      = default;
+    constexpr fixpt_old_t(fixpt_old_t &&in)      = default;
     // Create from integer.
-    constexpr fixpt_t(int in) : raw_value(_from(in)) {
+    constexpr fixpt_old_t(int in) : raw_value(_from(in)) {
     }
     // Create from float.
-    constexpr fixpt_t(float in) : raw_value(_from(in)) {
+    constexpr fixpt_old_t(float in) : raw_value(_from(in)) {
     }
     // Create from float.
-    constexpr fixpt_t(double in) : raw_value(_from(in)) {
+    constexpr fixpt_old_t(double in) : raw_value(_from(in)) {
     }
 
     // Keep default assignment operator.
-    fixpt_t &operator=(fixpt_t const &) = default;
+    fixpt_old_t &operator=(fixpt_old_t const &) = default;
     // Keep default move assignment operator.
-    fixpt_t &operator=(fixpt_t &&)      = default;
+    fixpt_old_t &operator=(fixpt_old_t &&)      = default;
     // Set from integer.
-    fixpt_t &operator=(int in) {
+    fixpt_old_t &operator=(int in) {
         raw_value = _from(in);
         return *this;
     }
     // Set from float.
-    fixpt_t &operator=(float in) {
+    fixpt_old_t &operator=(float in) {
         raw_value = _from(in);
         return *this;
     }
     // Set from float.
-    fixpt_t &operator=(double in) {
+    fixpt_old_t &operator=(double in) {
         raw_value = _from(in);
         return *this;
     }
@@ -157,35 +157,35 @@ class fixpt_t {
 
     /* ==== Comparison operators ==== */
     template <typename T> constexpr bool operator==(T other) const {
-        return raw_value == fixpt_t(other).raw_value;
+        return raw_value == fixpt_old_t(other).raw_value;
     }
     template <typename T> constexpr bool operator!=(T other) const {
-        return raw_value != fixpt_t(other).raw_value;
+        return raw_value != fixpt_old_t(other).raw_value;
     }
     template <typename T> constexpr bool operator>=(T other) const {
-        return raw_value >= fixpt_t(other).raw_value;
+        return raw_value >= fixpt_old_t(other).raw_value;
     }
     template <typename T> constexpr bool operator<=(T other) const {
-        return raw_value <= fixpt_t(other).raw_value;
+        return raw_value <= fixpt_old_t(other).raw_value;
     }
     template <typename T> constexpr bool operator>(T other) const {
-        return raw_value > fixpt_t(other).raw_value;
+        return raw_value > fixpt_old_t(other).raw_value;
     }
     template <typename T> constexpr bool operator<(T other) const {
-        return raw_value < fixpt_t(other).raw_value;
+        return raw_value < fixpt_old_t(other).raw_value;
     }
 
     /* ==== Binary math operators ==== */
-    constexpr fixpt_t operator+(fixpt_t other) const {
+    constexpr fixpt_old_t operator+(fixpt_old_t other) const {
         return from_raw(saturate_add(raw_value, other.raw_value));
     }
-    constexpr fixpt_t operator-(fixpt_t other) const {
+    constexpr fixpt_old_t operator-(fixpt_old_t other) const {
         return from_raw(saturate_add(raw_value, -other.raw_value));
     }
-    constexpr fixpt_t operator*(fixpt_t other) const {
+    constexpr fixpt_old_t operator*(fixpt_old_t other) const {
         return from_raw(_mul(raw_value, other.raw_value));
     }
-    constexpr fixpt_t operator/(fixpt_t other) const {
+    constexpr fixpt_old_t operator/(fixpt_old_t other) const {
         return from_raw(_div(raw_value, other.raw_value));
     }
     constexpr bool operator<<(int other) const {
@@ -199,258 +199,258 @@ class fixpt_t {
     constexpr bool operator!() const {
         return !raw_value;
     }
-    constexpr fixpt_t operator+() const {
+    constexpr fixpt_old_t operator+() const {
         return *this;
     }
-    constexpr fixpt_t operator-() const {
+    constexpr fixpt_old_t operator-() const {
         return (raw_value == INT32_MIN) ? from_raw(INT32_MAX) : from_raw(-raw_value);
     }
-    fixpt_t &operator++() {
+    fixpt_old_t &operator++() {
         raw_value = saturate_add(raw_value, PAX_FIXPT_MUL);
         return *this;
     }
-    fixpt_t &operator--() {
+    fixpt_old_t &operator--() {
         raw_value = saturate_add(raw_value, -PAX_FIXPT_MUL);
         return *this;
     }
-    fixpt_t operator++(int) {
+    fixpt_old_t operator++(int) {
         auto pre  = *this;
         raw_value = saturate_add(raw_value, PAX_FIXPT_MUL);
         return pre;
     }
-    fixpt_t operator--(int) {
+    fixpt_old_t operator--(int) {
         auto pre  = *this;
         raw_value = saturate_add(raw_value, -PAX_FIXPT_MUL);
         return pre;
     }
 
     /* ==== Assignment math operators ==== */
-    fixpt_t &operator+=(fixpt_t other) {
+    fixpt_old_t &operator+=(fixpt_old_t other) {
         raw_value = saturate_add(raw_value, other.raw_value);
         return *this;
     }
-    fixpt_t &operator-=(fixpt_t other) {
+    fixpt_old_t &operator-=(fixpt_old_t other) {
         raw_value = saturate_add(raw_value, -other.raw_value);
         return *this;
     }
-    fixpt_t &operator*=(fixpt_t other) {
+    fixpt_old_t &operator*=(fixpt_old_t other) {
         raw_value = _mul(raw_value, other.raw_value);
         return *this;
     }
-    fixpt_t &operator/=(fixpt_t other) {
+    fixpt_old_t &operator/=(fixpt_old_t other) {
         raw_value = _div(raw_value, other.raw_value);
         return *this;
     }
-    fixpt_t &operator<<=(int other) {
+    fixpt_old_t &operator<<=(int other) {
         raw_value = raw_value << other;
         return *this;
     }
-    fixpt_t &operator>>=(int other) {
+    fixpt_old_t &operator>>=(int other) {
         raw_value = raw_value >> other;
         return *this;
     }
 };
 
 /* ==== Miscellaneous math functions ==== */
-static inline constexpr fixpt_t abs(fixpt_t in) {
-    return fixpt_t::from_raw(in.raw_value < 0 ? -in.raw_value : in.raw_value);
+static inline constexpr fixpt_old_t abs(fixpt_old_t in) {
+    return fixpt_old_t::from_raw(in.raw_value < 0 ? -in.raw_value : in.raw_value);
 }
 
 /* ==== Literal operator ==== */
-static inline constexpr fixpt_t operator""_fix(unsigned long long in) {
-    return fixpt_t((int)in);
+static inline constexpr fixpt_old_t operator""_fix(unsigned long long in) {
+    return fixpt_old_t((int)in);
 }
-static inline constexpr fixpt_t operator""_fix(long double in) {
-    return fixpt_t((double)in);
+static inline constexpr fixpt_old_t operator""_fix(long double in) {
+    return fixpt_old_t((double)in);
 }
 
 /* ==== Fixed point and integer ==== */
-static inline constexpr fixpt_t operator+(int a, fixpt_t b) {
-    return fixpt_t(a) + fixpt_t(b);
+static inline constexpr fixpt_old_t operator+(int a, fixpt_old_t b) {
+    return fixpt_old_t(a) + fixpt_old_t(b);
 }
-static inline constexpr fixpt_t operator-(int a, fixpt_t b) {
-    return fixpt_t(a) - fixpt_t(b);
+static inline constexpr fixpt_old_t operator-(int a, fixpt_old_t b) {
+    return fixpt_old_t(a) - fixpt_old_t(b);
 }
-static inline constexpr fixpt_t operator*(int a, fixpt_t b) {
-    return fixpt_t(a) * fixpt_t(b);
+static inline constexpr fixpt_old_t operator*(int a, fixpt_old_t b) {
+    return fixpt_old_t(a) * fixpt_old_t(b);
 }
-static inline constexpr fixpt_t operator/(int a, fixpt_t b) {
-    return fixpt_t(a) / fixpt_t(b);
+static inline constexpr fixpt_old_t operator/(int a, fixpt_old_t b) {
+    return fixpt_old_t(a) / fixpt_old_t(b);
 }
-static inline constexpr bool operator==(int a, fixpt_t b) {
-    return fixpt_t(a) == fixpt_t(b);
+static inline constexpr bool operator==(int a, fixpt_old_t b) {
+    return fixpt_old_t(a) == fixpt_old_t(b);
 }
-static inline constexpr bool operator!=(int a, fixpt_t b) {
-    return fixpt_t(a) != fixpt_t(b);
+static inline constexpr bool operator!=(int a, fixpt_old_t b) {
+    return fixpt_old_t(a) != fixpt_old_t(b);
 }
-static inline constexpr bool operator<=(int a, fixpt_t b) {
-    return fixpt_t(a) <= fixpt_t(b);
+static inline constexpr bool operator<=(int a, fixpt_old_t b) {
+    return fixpt_old_t(a) <= fixpt_old_t(b);
 }
-static inline constexpr bool operator>=(int a, fixpt_t b) {
-    return fixpt_t(a) >= fixpt_t(b);
+static inline constexpr bool operator>=(int a, fixpt_old_t b) {
+    return fixpt_old_t(a) >= fixpt_old_t(b);
 }
-static inline constexpr bool operator<(int a, fixpt_t b) {
-    return fixpt_t(a) < fixpt_t(b);
+static inline constexpr bool operator<(int a, fixpt_old_t b) {
+    return fixpt_old_t(a) < fixpt_old_t(b);
 }
-static inline constexpr bool operator>(int a, fixpt_t b) {
-    return fixpt_t(a) > fixpt_t(b);
-}
-
-static inline constexpr fixpt_t operator+(fixpt_t a, int b) {
-    return fixpt_t(a) + fixpt_t(b);
-}
-static inline constexpr fixpt_t operator-(fixpt_t a, int b) {
-    return fixpt_t(a) - fixpt_t(b);
-}
-static inline constexpr fixpt_t operator*(fixpt_t a, int b) {
-    return fixpt_t(a) * fixpt_t(b);
-}
-static inline constexpr fixpt_t operator/(fixpt_t a, int b) {
-    return fixpt_t(a) / fixpt_t(b);
-}
-static inline constexpr bool operator==(fixpt_t a, int b) {
-    return fixpt_t(a) == fixpt_t(b);
-}
-static inline constexpr bool operator!=(fixpt_t a, int b) {
-    return fixpt_t(a) != fixpt_t(b);
-}
-static inline constexpr bool operator<=(fixpt_t a, int b) {
-    return fixpt_t(a) <= fixpt_t(b);
-}
-static inline constexpr bool operator>=(fixpt_t a, int b) {
-    return fixpt_t(a) >= fixpt_t(b);
-}
-static inline constexpr bool operator<(fixpt_t a, int b) {
-    return fixpt_t(a) < fixpt_t(b);
-}
-static inline constexpr bool operator>(fixpt_t a, int b) {
-    return fixpt_t(a) > fixpt_t(b);
+static inline constexpr bool operator>(int a, fixpt_old_t b) {
+    return fixpt_old_t(a) > fixpt_old_t(b);
 }
 
-/* ==== Fixed point and float ==== */
-static inline constexpr fixpt_t operator+(float a, fixpt_t b) {
-    return fixpt_t(a) + fixpt_t(b);
+static inline constexpr fixpt_old_t operator+(fixpt_old_t a, int b) {
+    return fixpt_old_t(a) + fixpt_old_t(b);
 }
-static inline constexpr fixpt_t operator-(float a, fixpt_t b) {
-    return fixpt_t(a) - fixpt_t(b);
+static inline constexpr fixpt_old_t operator-(fixpt_old_t a, int b) {
+    return fixpt_old_t(a) - fixpt_old_t(b);
 }
-static inline constexpr fixpt_t operator*(float a, fixpt_t b) {
-    return fixpt_t(a) * fixpt_t(b);
+static inline constexpr fixpt_old_t operator*(fixpt_old_t a, int b) {
+    return fixpt_old_t(a) * fixpt_old_t(b);
 }
-static inline constexpr fixpt_t operator/(float a, fixpt_t b) {
-    return fixpt_t(a) / fixpt_t(b);
+static inline constexpr fixpt_old_t operator/(fixpt_old_t a, int b) {
+    return fixpt_old_t(a) / fixpt_old_t(b);
 }
-static inline constexpr bool operator==(float a, fixpt_t b) {
-    return fixpt_t(a) == fixpt_t(b);
+static inline constexpr bool operator==(fixpt_old_t a, int b) {
+    return fixpt_old_t(a) == fixpt_old_t(b);
 }
-static inline constexpr bool operator!=(float a, fixpt_t b) {
-    return fixpt_t(a) != fixpt_t(b);
+static inline constexpr bool operator!=(fixpt_old_t a, int b) {
+    return fixpt_old_t(a) != fixpt_old_t(b);
 }
-static inline constexpr bool operator<=(float a, fixpt_t b) {
-    return fixpt_t(a) <= fixpt_t(b);
+static inline constexpr bool operator<=(fixpt_old_t a, int b) {
+    return fixpt_old_t(a) <= fixpt_old_t(b);
 }
-static inline constexpr bool operator>=(float a, fixpt_t b) {
-    return fixpt_t(a) >= fixpt_t(b);
+static inline constexpr bool operator>=(fixpt_old_t a, int b) {
+    return fixpt_old_t(a) >= fixpt_old_t(b);
 }
-static inline constexpr bool operator<(float a, fixpt_t b) {
-    return fixpt_t(a) < fixpt_t(b);
+static inline constexpr bool operator<(fixpt_old_t a, int b) {
+    return fixpt_old_t(a) < fixpt_old_t(b);
 }
-static inline constexpr bool operator>(float a, fixpt_t b) {
-    return fixpt_t(a) > fixpt_t(b);
-}
-
-static inline constexpr fixpt_t operator+(fixpt_t a, float b) {
-    return fixpt_t(a) + fixpt_t(b);
-}
-static inline constexpr fixpt_t operator-(fixpt_t a, float b) {
-    return fixpt_t(a) - fixpt_t(b);
-}
-static inline constexpr fixpt_t operator*(fixpt_t a, float b) {
-    return fixpt_t(a) * fixpt_t(b);
-}
-static inline constexpr fixpt_t operator/(fixpt_t a, float b) {
-    return fixpt_t(a) / fixpt_t(b);
-}
-static inline constexpr bool operator==(fixpt_t a, float b) {
-    return fixpt_t(a) == fixpt_t(b);
-}
-static inline constexpr bool operator!=(fixpt_t a, float b) {
-    return fixpt_t(a) != fixpt_t(b);
-}
-static inline constexpr bool operator<=(fixpt_t a, float b) {
-    return fixpt_t(a) <= fixpt_t(b);
-}
-static inline constexpr bool operator>=(fixpt_t a, float b) {
-    return fixpt_t(a) >= fixpt_t(b);
-}
-static inline constexpr bool operator<(fixpt_t a, float b) {
-    return fixpt_t(a) < fixpt_t(b);
-}
-static inline constexpr bool operator>(fixpt_t a, float b) {
-    return fixpt_t(a) > fixpt_t(b);
+static inline constexpr bool operator>(fixpt_old_t a, int b) {
+    return fixpt_old_t(a) > fixpt_old_t(b);
 }
 
 /* ==== Fixed point and float ==== */
-static inline constexpr fixpt_t operator+(double a, fixpt_t b) {
-    return fixpt_t(a) + fixpt_t(b);
+static inline constexpr fixpt_old_t operator+(float a, fixpt_old_t b) {
+    return fixpt_old_t(a) + fixpt_old_t(b);
 }
-static inline constexpr fixpt_t operator-(double a, fixpt_t b) {
-    return fixpt_t(a) - fixpt_t(b);
+static inline constexpr fixpt_old_t operator-(float a, fixpt_old_t b) {
+    return fixpt_old_t(a) - fixpt_old_t(b);
 }
-static inline constexpr fixpt_t operator*(double a, fixpt_t b) {
-    return fixpt_t(a) * fixpt_t(b);
+static inline constexpr fixpt_old_t operator*(float a, fixpt_old_t b) {
+    return fixpt_old_t(a) * fixpt_old_t(b);
 }
-static inline constexpr fixpt_t operator/(double a, fixpt_t b) {
-    return fixpt_t(a) / fixpt_t(b);
+static inline constexpr fixpt_old_t operator/(float a, fixpt_old_t b) {
+    return fixpt_old_t(a) / fixpt_old_t(b);
 }
-static inline constexpr bool operator==(double a, fixpt_t b) {
-    return fixpt_t(a) == fixpt_t(b);
+static inline constexpr bool operator==(float a, fixpt_old_t b) {
+    return fixpt_old_t(a) == fixpt_old_t(b);
 }
-static inline constexpr bool operator!=(double a, fixpt_t b) {
-    return fixpt_t(a) != fixpt_t(b);
+static inline constexpr bool operator!=(float a, fixpt_old_t b) {
+    return fixpt_old_t(a) != fixpt_old_t(b);
 }
-static inline constexpr bool operator<=(double a, fixpt_t b) {
-    return fixpt_t(a) <= fixpt_t(b);
+static inline constexpr bool operator<=(float a, fixpt_old_t b) {
+    return fixpt_old_t(a) <= fixpt_old_t(b);
 }
-static inline constexpr bool operator>=(double a, fixpt_t b) {
-    return fixpt_t(a) >= fixpt_t(b);
+static inline constexpr bool operator>=(float a, fixpt_old_t b) {
+    return fixpt_old_t(a) >= fixpt_old_t(b);
 }
-static inline constexpr bool operator<(double a, fixpt_t b) {
-    return fixpt_t(a) < fixpt_t(b);
+static inline constexpr bool operator<(float a, fixpt_old_t b) {
+    return fixpt_old_t(a) < fixpt_old_t(b);
 }
-static inline constexpr bool operator>(double a, fixpt_t b) {
-    return fixpt_t(a) > fixpt_t(b);
+static inline constexpr bool operator>(float a, fixpt_old_t b) {
+    return fixpt_old_t(a) > fixpt_old_t(b);
 }
 
-static inline constexpr fixpt_t operator+(fixpt_t a, double b) {
-    return fixpt_t(a) + fixpt_t(b);
+static inline constexpr fixpt_old_t operator+(fixpt_old_t a, float b) {
+    return fixpt_old_t(a) + fixpt_old_t(b);
 }
-static inline constexpr fixpt_t operator-(fixpt_t a, double b) {
-    return fixpt_t(a) - fixpt_t(b);
+static inline constexpr fixpt_old_t operator-(fixpt_old_t a, float b) {
+    return fixpt_old_t(a) - fixpt_old_t(b);
 }
-static inline constexpr fixpt_t operator*(fixpt_t a, double b) {
-    return fixpt_t(a) * fixpt_t(b);
+static inline constexpr fixpt_old_t operator*(fixpt_old_t a, float b) {
+    return fixpt_old_t(a) * fixpt_old_t(b);
 }
-static inline constexpr fixpt_t operator/(fixpt_t a, double b) {
-    return fixpt_t(a) / fixpt_t(b);
+static inline constexpr fixpt_old_t operator/(fixpt_old_t a, float b) {
+    return fixpt_old_t(a) / fixpt_old_t(b);
 }
-static inline constexpr bool operator==(fixpt_t a, double b) {
-    return fixpt_t(a) == fixpt_t(b);
+static inline constexpr bool operator==(fixpt_old_t a, float b) {
+    return fixpt_old_t(a) == fixpt_old_t(b);
 }
-static inline constexpr bool operator!=(fixpt_t a, double b) {
-    return fixpt_t(a) != fixpt_t(b);
+static inline constexpr bool operator!=(fixpt_old_t a, float b) {
+    return fixpt_old_t(a) != fixpt_old_t(b);
 }
-static inline constexpr bool operator<=(fixpt_t a, double b) {
-    return fixpt_t(a) <= fixpt_t(b);
+static inline constexpr bool operator<=(fixpt_old_t a, float b) {
+    return fixpt_old_t(a) <= fixpt_old_t(b);
 }
-static inline constexpr bool operator>=(fixpt_t a, double b) {
-    return fixpt_t(a) >= fixpt_t(b);
+static inline constexpr bool operator>=(fixpt_old_t a, float b) {
+    return fixpt_old_t(a) >= fixpt_old_t(b);
 }
-static inline constexpr bool operator<(fixpt_t a, double b) {
-    return fixpt_t(a) < fixpt_t(b);
+static inline constexpr bool operator<(fixpt_old_t a, float b) {
+    return fixpt_old_t(a) < fixpt_old_t(b);
 }
-static inline constexpr bool operator>(fixpt_t a, double b) {
-    return fixpt_t(a) > fixpt_t(b);
+static inline constexpr bool operator>(fixpt_old_t a, float b) {
+    return fixpt_old_t(a) > fixpt_old_t(b);
+}
+
+/* ==== Fixed point and float ==== */
+static inline constexpr fixpt_old_t operator+(double a, fixpt_old_t b) {
+    return fixpt_old_t(a) + fixpt_old_t(b);
+}
+static inline constexpr fixpt_old_t operator-(double a, fixpt_old_t b) {
+    return fixpt_old_t(a) - fixpt_old_t(b);
+}
+static inline constexpr fixpt_old_t operator*(double a, fixpt_old_t b) {
+    return fixpt_old_t(a) * fixpt_old_t(b);
+}
+static inline constexpr fixpt_old_t operator/(double a, fixpt_old_t b) {
+    return fixpt_old_t(a) / fixpt_old_t(b);
+}
+static inline constexpr bool operator==(double a, fixpt_old_t b) {
+    return fixpt_old_t(a) == fixpt_old_t(b);
+}
+static inline constexpr bool operator!=(double a, fixpt_old_t b) {
+    return fixpt_old_t(a) != fixpt_old_t(b);
+}
+static inline constexpr bool operator<=(double a, fixpt_old_t b) {
+    return fixpt_old_t(a) <= fixpt_old_t(b);
+}
+static inline constexpr bool operator>=(double a, fixpt_old_t b) {
+    return fixpt_old_t(a) >= fixpt_old_t(b);
+}
+static inline constexpr bool operator<(double a, fixpt_old_t b) {
+    return fixpt_old_t(a) < fixpt_old_t(b);
+}
+static inline constexpr bool operator>(double a, fixpt_old_t b) {
+    return fixpt_old_t(a) > fixpt_old_t(b);
+}
+
+static inline constexpr fixpt_old_t operator+(fixpt_old_t a, double b) {
+    return fixpt_old_t(a) + fixpt_old_t(b);
+}
+static inline constexpr fixpt_old_t operator-(fixpt_old_t a, double b) {
+    return fixpt_old_t(a) - fixpt_old_t(b);
+}
+static inline constexpr fixpt_old_t operator*(fixpt_old_t a, double b) {
+    return fixpt_old_t(a) * fixpt_old_t(b);
+}
+static inline constexpr fixpt_old_t operator/(fixpt_old_t a, double b) {
+    return fixpt_old_t(a) / fixpt_old_t(b);
+}
+static inline constexpr bool operator==(fixpt_old_t a, double b) {
+    return fixpt_old_t(a) == fixpt_old_t(b);
+}
+static inline constexpr bool operator!=(fixpt_old_t a, double b) {
+    return fixpt_old_t(a) != fixpt_old_t(b);
+}
+static inline constexpr bool operator<=(fixpt_old_t a, double b) {
+    return fixpt_old_t(a) <= fixpt_old_t(b);
+}
+static inline constexpr bool operator>=(fixpt_old_t a, double b) {
+    return fixpt_old_t(a) >= fixpt_old_t(b);
+}
+static inline constexpr bool operator<(fixpt_old_t a, double b) {
+    return fixpt_old_t(a) < fixpt_old_t(b);
+}
+static inline constexpr bool operator>(fixpt_old_t a, double b) {
+    return fixpt_old_t(a) > fixpt_old_t(b);
 }
 
 #endif // !CONFIG_PAX_USE_FIXED_POINT

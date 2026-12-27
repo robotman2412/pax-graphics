@@ -1,6 +1,8 @@
 
 // SPDX-License-Identifier: MIT
 
+#include "pax_matrix.h"
+
 #include "pax_internal.h"
 
 
@@ -49,6 +51,7 @@ pax_vec2f matrix_2d_transform_alt(matrix_2d_t a, pax_vec2f b) {
     };
 }
 #endif // CONFIG_PAX_COMPILE_MATRIX
+
 
 // Convert the rectangle to one that covers the same area but with positive size.
 pax_recti pax_recti_abs(pax_recti a) {

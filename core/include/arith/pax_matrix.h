@@ -4,6 +4,7 @@
 #pragma once
 
 #include "pax_config.h"
+#include "pax_fixpt.h"
 
 #include <math.h>
 #include <stdbool.h>
@@ -14,69 +15,93 @@ PAX_HEADER_BEGIN
 
 
 /* Backwards compat typedefs. */
-typedef struct struct_pax_1vec2f pax_vec1_t;
-typedef struct struct_pax_2vec2f pax_vec2_t;
-typedef struct struct_pax_3vec2f pax_vec3_t;
-typedef struct struct_pax_4vec2f pax_vec4_t;
-typedef struct struct_pax_2vec2f pax_line_t;
-typedef struct struct_pax_3vec2f pax_tri_t;
-typedef struct struct_pax_4vec2f pax_quad_t;
-typedef struct struct_pax_rectf  pax_rect_t;
+typedef struct pax_1vec2f pax_vec1_t __attribute__((deprecated("Will be dropped in PAX 3.0; use pax_vec2f instead")));
+typedef struct pax_2vec2f pax_vec2_t __attribute__((deprecated("Will be dropped in PAX 3.0; use pax_2vec2f instead")));
+typedef struct pax_3vec2f pax_vec3_t __attribute__((deprecated("Will be dropped in PAX 3.0; use pax_3vec2f instead")));
+typedef struct pax_4vec2f pax_vec4_t __attribute__((deprecated("Will be dropped in PAX 3.0; use pax_4vec2f instead")));
+typedef struct pax_2vec2f pax_line_t __attribute__((deprecated("Will be dropped in PAX 3.0; use pax_2vec2f instead")));
+typedef struct pax_3vec2f pax_tri_t __attribute__((deprecated("Will be dropped in PAX 3.0; use pax_3vec2f instead")));
+typedef struct pax_4vec2f pax_quad_t __attribute__((deprecated("Will be dropped in PAX 3.0; use pax_4vec2f instead")));
+typedef struct pax_rectf  pax_rect_t __attribute__((deprecated("Will be dropped in PAX 3.0; use pax_rectf instead")));
 
 /* Integer vectors. */
-typedef struct struct_pax_1vec2i pax_vec2i;
-typedef struct struct_pax_1vec2i pax_1vec2i;
-typedef struct struct_pax_recti  pax_recti;
+typedef struct pax_1vec2i pax_vec2i;
+typedef struct pax_1vec2i pax_1vec2i;
+typedef struct pax_recti  pax_recti;
 
 /* Float vectors. */
-typedef struct struct_pax_1vec2f pax_vec2f;
-typedef struct struct_pax_1vec2f pax_1vec2f;
-typedef struct struct_pax_2vec2f pax_2vec2f;
-typedef struct struct_pax_3vec2f pax_3vec2f;
-typedef struct struct_pax_4vec2f pax_4vec2f;
-typedef struct struct_pax_2vec2f pax_linef;
-typedef struct struct_pax_3vec2f pax_trif;
-typedef struct struct_pax_4vec2f pax_quadf;
-typedef struct struct_pax_rectf  pax_rectf;
+typedef struct pax_1vec2f pax_vec2f;
+typedef struct pax_1vec2f pax_1vec2f;
+typedef struct pax_2vec2f pax_2vec2f;
+typedef struct pax_3vec2f pax_3vec2f;
+typedef struct pax_4vec2f pax_4vec2f;
+typedef struct pax_2vec2f pax_linef;
+typedef struct pax_3vec2f pax_trif;
+typedef struct pax_4vec2f pax_quadf;
+typedef struct pax_rectf  pax_rectf;
+
+/* Fixed-point vectors. */
+typedef struct pax_1vec2_fixpt pax_vec2_fixpt;
+typedef struct pax_1vec2_fixpt pax_1vec2_fixpt;
+typedef struct pax_2vec2_fixpt pax_2vec2_fixpt;
+typedef struct pax_3vec2_fixpt pax_3vec2_fixpt;
+typedef struct pax_4vec2_fixpt pax_4vec2_fixpt;
+typedef struct pax_2vec2_fixpt pax_line_fixpt;
+typedef struct pax_3vec2_fixpt pax_tri_fixpt;
+typedef struct pax_4vec2_fixpt pax_quad_fixpt;
+typedef struct pax_rect_fixpt  pax_rect_fixpt;
 
 #if CONFIG_PAX_COMPILE_MATRIX
 typedef union matrix_2d        matrix_2d_t;
 typedef struct matrix_stack_2d matrix_stack_2d_t;
 #endif
 
-struct struct_pax_1vec2i {
-    // Single point.
+struct pax_1vec2i {
     int x, y;
 };
 
-struct struct_pax_1vec2f {
-    // Single point.
-    float x, y;
-};
-
-struct struct_pax_2vec2f {
-    // Line points.
-    float x0, y0, x1, y1;
-};
-
-struct struct_pax_3vec2f {
-    // Triangle points.
-    float x0, y0, x1, y1, x2, y2;
-};
-
-struct struct_pax_4vec2f {
-    // Quad points.
-    float x0, y0, x1, y1, x2, y2, x3, y3;
-};
-
-struct struct_pax_recti {
-    // Rectangle points.
+struct pax_recti {
     int x, y, w, h;
 };
 
-struct struct_pax_rectf {
-    // Rectangle points.
+struct pax_1vec2f {
+    float x, y;
+};
+
+struct pax_2vec2f {
+    float x0, y0, x1, y1;
+};
+
+struct pax_3vec2f {
+    float x0, y0, x1, y1, x2, y2;
+};
+
+struct pax_4vec2f {
+    float x0, y0, x1, y1, x2, y2, x3, y3;
+};
+
+struct pax_rectf {
     float x, y, w, h;
+};
+
+struct pax_1vec2_fixpt {
+    fixpt_t x, y;
+};
+
+struct pax_2vec2_fixpt {
+    fixpt_t x0, y0, x1, y1;
+};
+
+struct pax_3vec2_fixpt {
+    fixpt_t x0, y0, x1, y1, x2, y2;
+};
+
+struct pax_4vec2_fixpt {
+    fixpt_t x0, y0, x1, y1, x2, y2, x3, y3;
+};
+
+struct pax_rect_fixpt {
+    fixpt_t x, y, w, h;
 };
 
 #if CONFIG_PAX_COMPILE_MATRIX
@@ -153,7 +178,7 @@ pax_rectf pax_rectf_intersect(pax_rectf a, pax_rectf b) __attribute__((const));
 
 // 2D vector: unifies a given vector (it's magnitude will be 1).
 // Does not work for vectors with all zero.
-pax_vec2f pax_vec2f_unify(pax_vec2f vec);
+pax_vec2f pax_vec2f_unify(pax_vec2f vec) __attribute__((const));
 
 
 
