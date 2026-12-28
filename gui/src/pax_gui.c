@@ -527,6 +527,10 @@ void pgui_set_text(pgui_elem_t *elem, char const *new_label) {
         text->text     = (char *)new_label;
         text->text_len = strlen(new_label);
     }
+    if (text->cursor > text->text_len) {
+        text->cursor = text->text_len;
+    }
+    elem->flags |= PGUI_FLAG_DIRTY;
 }
 
 // Get the txt of a button, label or textbox.
@@ -612,8 +616,8 @@ bool pgui_get_col_growable(pgui_elem_t *elem, int col) {
 }
 
 
-// Clear element selection
-static void pgui_clear_selection(pgui_elem_t *elem) {
+// Clear element selection: the element and its selected path stop being highlighted and active (an edit ends).
+void pgui_clear_selection(pgui_elem_t *elem) {
     while (1) {
         elem->flags &= ~PGUI_FLAG_ACTIVE & ~PGUI_FLAG_HIGHLIGHT;
         if (elem->selected >= 0 && (size_t)elem->selected < elem->children_len && elem->children[elem->selected]) {

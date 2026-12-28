@@ -122,6 +122,12 @@ struct pgui_text {
     bool        allow_realloc;
     // Users are allowed to enter newlines.
     bool        allow_newline;
+    // Textboxes: the text when editing started or was last committed (restored by pgui_textbox_revert).
+    char       *revert_text;
+    // Textboxes: maximum text length in bytes (0: no limit).
+    size_t      max_len;
+    // Textboxes: characters that may be typed (NULL: all printable characters).
+    bool (*filter)(char c);
 };
 
 struct pgui_grid {
@@ -163,6 +169,8 @@ struct pgui_image {
 
 // Extra init function for grid struct based custom types.
 bool pgui_grid_custominit(pgui_grid_t *grid);
+// Clear element selection: the element and its selected path stop being highlighted and active (an edit ends).
+void pgui_clear_selection(pgui_elem_t *elem);
 
 // Child clipping rectangle for dropdowns.
 void pgui_clip_dropdown(pax_buf_t *gfx, pax_vec2i pos, pgui_elem_t *elem, pgui_theme_t const *theme, uint32_t flags);

@@ -255,8 +255,8 @@ static pgui_resp_t pgui_grid_next(pgui_elem_t *elem, pgui_theme_t const *theme, 
     while (i != i0) {
         if (elem->children[i] && (elem->children[i]->type->attr & PGUI_ATTR_SELECTABLE)) {
             if (elem->selected >= 0) {
-                // Unmark previous selection.
-                elem->children[elem->selected]->flags &= ~PGUI_FLAG_HIGHLIGHT;
+                // Unmark previous selection (this also ends an edit in it).
+                pgui_clear_selection(elem->children[elem->selected]);
                 elem->children[elem->selected]->flags |= PGUI_FLAG_DIRTY;
             }
 
@@ -353,8 +353,8 @@ static pgui_resp_t
 
     ptrdiff_t i = sel_x + sel_y * grid->cells.x;
     if (elem->selected >= 0) {
-        // Unmark previous selection.
-        elem->children[elem->selected]->flags &= ~PGUI_FLAG_HIGHLIGHT;
+        // Unmark previous selection (this also ends an edit in it).
+        pgui_clear_selection(elem->children[elem->selected]);
         elem->children[elem->selected]->flags |= PGUI_FLAG_DIRTY;
     }
 
