@@ -64,6 +64,7 @@ set(test_cases
     dirty/text
     setters/range
     shapes/thick_line
+    shapes/round_rect
 )
 
 set(gui_test_cases

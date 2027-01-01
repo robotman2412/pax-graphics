@@ -85,9 +85,6 @@ void pax_draw_round_rect(pax_buf_t *buf, pax_col_t color, float x, float y, floa
     if (radius <= 0) {
         pax_draw_rect(buf, color, x, y, width, height);
         return;
-    } else if (width == height && radius >= width) {
-        pax_draw_circle(buf, color, x + width * 0.5f, y + width * 0.5f, width * 0.5f);
-        return;
     }
 
     // Clamp size.
@@ -100,23 +97,17 @@ void pax_draw_round_rect(pax_buf_t *buf, pax_col_t color, float x, float y, floa
         height  = -height;
     }
 
-    // Clamp radius.
-    if (radius < 0) {
-        radius = 0;
-    } else {
-        if (radius > width / 2) {
-            radius = width / 2;
-        }
-        if (radius > height / 2) {
-            radius = height / 2;
-        }
+    radius = fminf(radius, 0.5f * fminf(width, height));
+    if (width == height && radius == width * 0.5f) {
+        pax_draw_circle(buf, color, x + radius, y + radius, radius);
+        return;
     }
 
     // Draw corners.
-    pax_draw_arc(buf, color, x + radius, y + radius, radius, M_PI * 0.5f, M_PI * 0.5f);
-    pax_draw_arc(buf, color, x + width - radius, y + radius, radius, M_PI * 0.5f, M_PI * 0.5f);
-    pax_draw_arc(buf, color, x + width - radius, y + height - radius, radius, M_PI * 0.5f, M_PI * -0.5f);
-    pax_draw_arc(buf, color, x + radius, y + height - radius, radius, M_PI * -0.5f, M_PI * -0.5f);
+    pax_draw_arc(buf, color, x + radius, y + radius, radius, M_PI * 0.5f, M_PI);
+    pax_draw_arc(buf, color, x + width - radius, y + radius, radius, 0, M_PI * 0.5f);
+    pax_draw_arc(buf, color, x + width - radius, y + height - radius, radius, -M_PI * 0.5f, 0);
+    pax_draw_arc(buf, color, x + radius, y + height - radius, radius, -M_PI, -M_PI * 0.5f);
 
     // Draw infill.
     if (width > 2 * radius) {
@@ -192,16 +183,16 @@ void pax_draw_round_rect4(
 
     // Draw corners.
     if (r0) {
-        pax_draw_arc(buf, color, x + r0, y + r0, r0, M_PI * 0.5f, M_PI * 0.5f);
+        pax_draw_arc(buf, color, x + r0, y + r0, r0, M_PI * 0.5f, M_PI);
     }
     if (r1) {
-        pax_draw_arc(buf, color, x + width - r1, y + r1, r1, M_PI * 0.0f, M_PI * 0.0f);
+        pax_draw_arc(buf, color, x + width - r1, y + r1, r1, 0, M_PI * 0.5f);
     }
     if (r2) {
-        pax_draw_arc(buf, color, x + width - r2, y + height - r2, r2, M_PI * 0.0f, M_PI * -0.0f);
+        pax_draw_arc(buf, color, x + width - r2, y + height - r2, r2, -M_PI * 0.5f, 0);
     }
     if (r3) {
-        pax_draw_arc(buf, color, x + r3, y + height - r3, r3, M_PI * -0.5f, M_PI * -0.5f);
+        pax_draw_arc(buf, color, x + r3, y + height - r3, r3, -M_PI, -M_PI * 0.5f);
     }
 
     // Draw infill.
@@ -220,7 +211,7 @@ void pax_draw_round_rect4(
             color,
             r3 < r2 ? x : x + r3,
             y + height - fmaxf(r3, r2),
-            height - fmaxf(r3, r2),
+            width - fmaxf(r3, r2),
             fabsf(r3 - r2)
         );
     }
@@ -245,9 +236,6 @@ void pax_outline_round_rect(
     if (radius <= 0) {
         pax_outline_rect(buf, color, x, y, width, height);
         return;
-    } else if (width == height && radius >= width) {
-        pax_outline_circle(buf, color, x + width * 0.5f, y + width * 0.5f, width * 0.5f);
-        return;
     }
 
     // Clamp size.
@@ -260,23 +248,17 @@ void pax_outline_round_rect(
         height  = -height;
     }
 
-    // Clamp radius.
-    if (radius < 0) {
-        radius = 0;
-    } else {
-        if (radius > width / 2) {
-            radius = width / 2;
-        }
-        if (radius > height / 2) {
-            radius = height / 2;
-        }
+    radius = fminf(radius, 0.5f * fminf(width, height));
+    if (width == height && radius == width * 0.5f) {
+        pax_outline_circle(buf, color, x + radius, y + radius, radius);
+        return;
     }
 
     // Draw corners.
-    pax_outline_arc(buf, color, x + radius, y + radius, radius, M_PI * 0.5f, M_PI * 0.5f);
-    pax_outline_arc(buf, color, x + width - radius, y + radius, radius, M_PI * 0.5f, M_PI * 0.5f);
-    pax_outline_arc(buf, color, x + width - radius, y + height - radius, radius, M_PI * 0.5f, M_PI * -0.5f);
-    pax_outline_arc(buf, color, x + radius, y + height - radius, radius, M_PI * -0.5f, M_PI * -0.5f);
+    pax_outline_arc(buf, color, x + radius, y + radius, radius, M_PI * 0.5f, M_PI);
+    pax_outline_arc(buf, color, x + width - radius, y + radius, radius, 0, M_PI * 0.5f);
+    pax_outline_arc(buf, color, x + width - radius, y + height - radius, radius, -M_PI * 0.5f, 0);
+    pax_outline_arc(buf, color, x + radius, y + height - radius, radius, -M_PI, -M_PI * 0.5f);
 
     // Draw infill.
     pax_draw_line(buf, color, x + radius, y, x + width - radius, y);
@@ -349,16 +331,16 @@ void pax_outline_round_rect4(
 
     // Draw corners.
     if (r0) {
-        pax_outline_arc(buf, color, x + r0, y + r0, r0, M_PI * 0.5f, M_PI * 0.5f);
+        pax_outline_arc(buf, color, x + r0, y + r0, r0, M_PI * 0.5f, M_PI);
     }
     if (r1) {
-        pax_outline_arc(buf, color, x + width - r1, y + r1, r1, M_PI * 0.0f, M_PI * 0.0f);
+        pax_outline_arc(buf, color, x + width - r1, y + r1, r1, 0, M_PI * 0.5f);
     }
     if (r2) {
-        pax_outline_arc(buf, color, x + width - r2, y + height - r2, r2, M_PI * 0.0f, M_PI * -0.0f);
+        pax_outline_arc(buf, color, x + width - r2, y + height - r2, r2, -M_PI * 0.5f, 0);
     }
     if (r3) {
-        pax_outline_arc(buf, color, x + r3, y + height - r3, r3, M_PI * -0.5f, M_PI * -0.5f);
+        pax_outline_arc(buf, color, x + r3, y + height - r3, r3, -M_PI, -M_PI * 0.5f);
     }
 
     // Draw edges.
